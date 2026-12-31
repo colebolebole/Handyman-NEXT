@@ -14,6 +14,8 @@ namespace Handyman {
         public bool Low; // Already warned.
         public string Season; // The last season notice this player saw.
         public List<string> Notices=new List<string>();
+        public List<Admin> Admins=new List<Admin>(); // Players who help run this company.
+        public string Works; // Owner of the company this player is working for, or null for their own.
     }
     public class Site {
         public string Meter, Owner;
@@ -63,11 +65,12 @@ namespace Handyman {
         }
         public ServiceAgreement Offer(string actor,string customer,string meter,int rate){
             Site s;
-            Require(sites.TryGetValue(meter,out s) && s.Owner==actor,"Only the meter installer can offer service.");
-            Require(For(actor).Company!=null,"Create a company first.");
+            Require(sites.TryGetValue(meter,out s) && Runs(s.Owner,actor),"Only the meter installer can offer service.");
+            string owner=s.Owner;
+            Require(For(owner).Company!=null,"Create a company first.");
             Require(!open.ContainsKey(meter),"Meter already has an offer or contract.");
             // No customer means anyone may sign up at the meter.
-            var c=new ServiceAgreement(actor,customer??"*",meter,rate);
+            var c=new ServiceAgreement(owner,customer??"*",meter,rate);
             if(customer!=null)For(customer);else c.CustomerId=null;
             c.Number=checked(Contracts.Count+1);
             Contracts.Add(c);open.Add(meter,c);
@@ -79,7 +82,7 @@ namespace Handyman {
         public ServiceAgreement Get(string actor,int number){
             Require(number>0 && number<=Contracts.Count,"Unknown agreement.");
             var c=Contracts[number-1];
-            Require(c.CustomerId==actor || c.OwnerId==actor || c.Public,"Private agreement.");
+            Require(c.CustomerId==actor || Runs(c.OwnerId,actor) || c.Public,"Private agreement.");
             return c;
         }
         public void Accept(string actor,int number,int? spendingLimit=null){
@@ -91,12 +94,12 @@ namespace Handyman {
             For(actor);c.CustomerId=actor;
             Switch(c.MeterId,false);
             c.LimitMicroCredits=(long)spendingLimit.GetValueOrDefault()*Unit;
-            Notify(c.OwnerId,"A customer signed up at "+c.MeterId+". Billing has started.");
+            Tell(c.OwnerId,"A customer signed up at "+c.MeterId+". Billing has started.",actor);
         }
         public void Cancel(string actor,int number){
             var c=Get(actor,number);
-            Require(!c.Public || c.OwnerId==actor,"Only the supplier can withdraw this offer.");
-            End(c,actor==c.OwnerId?"ended by supplier":"ended by customer",actor);
+            Require(!c.Public || Runs(c.OwnerId,actor),"Only the supplier can withdraw this offer.");
+            End(c,actor==c.CustomerId?"ended by customer":"ended by supplier",actor);
         }
         void End(ServiceAgreement c,string reason,string actor){
             bool active=c.Status==ServiceAgreementStatus.Accepted;
@@ -142,6 +145,7 @@ namespace Handyman {
                 Require(a.Notices!=null && a.Notices.Count<=NoticeLimit,"Invalid notices.");
                 b.people.Add(a.Player,a);
             }
+            b.CheckStaff();
             foreach(var s in b.Sites)b.sites.Add(s.Meter,s);
             int i=0;
             foreach(var c in b.Contracts){

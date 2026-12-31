@@ -260,7 +260,46 @@ public class Lab:IModApi {
         Press(buyer,"company",-1,"end:"+number);
         Press(owner,"company",-1,"end:"+number,false);
         Check(HandymanMod.Book.Contracts.Last().Status==ServiceAgreementStatus.Cancelled,"either side can end it");
-        foreach(var a in new[]{"","main:","add:1,2","add:x,y,z","offer:","accept:","end:-1","drop:0,0,0","zzz","rename:","pay:","pay:1","pay:-5,5","pay:5,0","take:","take:-1","wire:","wire:1,2","gate:1","offer:902,-4","accept:1,99999999999","flip:","flip:1,2","limit:1,2,3,x","name:1,2,3,a,b","target:","target:x","fuel:","fuel:1,2,3","fuel:1,2,3,-5"})
+        // An admin runs the company. The owner's Dukes, name and staff stay out of reach.
+        var book=HandymanMod.Book;string boss=owner.id.CombinedString;
+        var casey=new Fake{name="Casey",number=903,at=spot,id=new Platform.Local.UserIdentifierLocal("ScreenAdmin")};
+        string helper=casey.id.CombinedString;people=new[]{owner,buyer,casey};
+        yield return Show("e_staff_new","staff",-1,Press(owner,"staff",-1,null));
+        Press(casey,"plant",0,"main",false);Press(casey,"company",-1,"work:NorthGrid",false);Press(owner,"staff",-1,"hire:77",false);
+        d=Press(owner,"staff",-1,"hire:903");Press(owner,"staff",-1,"hire:903",false);
+        Check(d["r0"]=="Casey" && d["r0_btn"]=="REMOVE" && d["people"]=="1","the owner adds an admin and can remove them");
+        yield return Show("e_staff_owner","staff",-1,d);
+        bool was=board.IsOn;Press(casey,"plant",0,"main");Check(board.IsOn!=was,"an admin works the main breaker");Press(casey,"plant",0,"main");
+        Press(casey,"lines",0,"name:"+line+",Second street");
+        Check(Press(casey,"company",-1,null)["title"]!="NORTHGRID","an admin sees their own company until they switch");
+        d=Press(casey,"staff",-1,"work:NorthGrid");
+        Check(d["title"]=="NORTHGRID" && d["r0_btn"]=="" && !d.ContainsKey("own_on"),"an admin cannot change the staff");
+        yield return Show("e_staff_admin","staff",-1,d);
+        d=Press(casey,"company",-1,null);
+        Check(d["title"]=="NORTHGRID" && d["spent"]=="Private" && !d.ContainsKey("own_on"),"the company page shows sales, not the owner's purse");
+        yield return Show("e_company_admin","company",-1,d);
+        long purse=book.For(boss).Balance;
+        Press(casey,"company",-1,"take:0",false);Press(casey,"company",-1,"hire:902",false);Press(casey,"staff",-1,"fire:"+boss,false);
+        Check(book.For(boss).Balance==purse && book.For(boss).Admins.Count==1,"money and staff are untouched");
+        casey.at=at[4].ToVector3()+Vector3.back;
+        Press(casey,"meter",4,"offer:901,5",false);Press(casey,"meter",4,"offer:902,5");
+        Check(book.Contracts.Last().OwnerId==boss && book.OpenAt(line).CustomerId==buyer.id.CombinedString,"an admin sells for the company");
+        Press(casey,"meter",4,"end:"+book.Contracts.Last().Number);
+        var note=typeof(HandymanMod).Assembly.GetType("Handyman.Install").GetMethod("For",Any);
+        Check((string)note.Invoke(null,new object[]{book,casey.id,"meter"})==boss && book.TakeNotices(helper).Any(t=>t.Contains("NorthGrid")),"a meter an admin hangs belongs to the company, and they are told");
+        // The admin wires in a generator of their own. It leaves with them.
+        casey.at=spot;
+        var tile=(TileEntityPowerSource)w.GetTileEntity(at[3]);
+        Press(owner,"plant",0,"drop:"+HandymanMod.Key(at[3]));tile.SetOwner(casey.id);
+        Press(owner,"plant",0,"add:"+HandymanMod.Key(at[3]),false);
+        Tool(casey,3,"wire:"+HandymanMod.Key(at[0]));
+        var unit3=book.Units.First(u=>u.At(at[3].x,at[3].y,at[3].z));
+        Check(unit3.Owner==boss && PlantOperations.Resolve(unit3)==engine,"an admin's generator feeds the company's plant");
+        Press(owner,"staff",-1,"fire:"+helper);
+        Check(!book.Units.Contains(unit3) && book.Firm(helper)==helper,"it leaves with them");
+        Press(casey,"plant",0,"main",false);Tool(casey,3,"wire:"+HandymanMod.Key(at[0]),false);
+        tile.SetOwner(owner.id);people=new[]{owner,buyer};
+        foreach(var a in new[]{"","hire:","hire:-1","fire:","fire:x","work:","leave:Nobody","main:","add:1,2","add:x,y,z","offer:","accept:","end:-1","drop:0,0,0","zzz","rename:","pay:","pay:1","pay:-5,5","pay:5,0","take:","take:-1","wire:","wire:1,2","gate:1","offer:902,-4","accept:1,99999999999","flip:","flip:1,2","limit:1,2,3,x","name:1,2,3,a,b","target:","target:x","fuel:","fuel:1,2,3","fuel:1,2,3,-5"})
             if(a!="" )Press(buyer,"plant",0,a,false);
         Check(true,"malformed buttons are refused");
     }

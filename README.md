@@ -1,10 +1,12 @@
-# Handyman Mod
+# Handyman-NEXT
 
-Build the power company, then survive the winter. Handyman is a free mod for **7 Days to Die** on Windows PC (V3.5.0 b16).
+Based on [Handyman](https://github.com/bladestech/HandymanMod) by bladestech, who made the original mod, its models, sounds and screens. Handyman-NEXT adds company admins, a clean equipment finish, a digital thermostat and duct fixes.
+
+Build the power company, then survive the winter. Handyman-NEXT is a free mod for **7 Days to Die** on Windows PC (V3.5.0 b16).
 
 [![A power plant lit up at night in the desert](docs/media/share.jpg)](https://bladestech.github.io/HandymanMod/)
 
-**[See the website](https://bladestech.github.io/HandymanMod/)** for photos, machine sounds and a plant you can try.
+**[See the original website](https://bladestech.github.io/HandymanMod/)** for photos, machine sounds and a plant you can try.
 
 - **Power plants:** join generators, solar arrays and batteries behind one switchboard. Sunlight goes first, engines last.
 - **A grid to sell from:** transmission poles, meters, breakers that trip, and customers who pay you in Dukes.
@@ -14,9 +16,9 @@ Build the power company, then survive the winter. Handyman is a free mod for **7
 
 > **Early alpha.** Use a new world or keep a backup. It passes automated server tests and works in single player, but nobody has joined with a second player yet. Selling power moves real Dukes, so try it with people you trust first.
 
-## Handyman Manager
+## Handyman-NEXT Manager
 
-Extract the whole zip anywhere and open **Handyman Manager.exe**. It needs nothing installed beyond Windows itself. Keep it beside its Handyman folder.
+Extract the whole zip anywhere and open **Handyman-NEXT Manager.exe**. It needs nothing installed beyond Windows itself. Keep it beside its Handyman folder. That folder, the DLL and the save folder keep the short name, so worlds made with the original mod still load.
 
 - It finds the game and the dedicated server through Steam. Use **Choose…** for a copy somewhere else.
 - **Install** puts the mod in the game. **Update** replaces it and keeps your settings.
@@ -61,7 +63,7 @@ Some recipes consume the matching stock item plus parts. Every placed machine ha
 | Transfer Switch HP-2 | Mounts on a wall. Runs a house on its own power and moves it to the grid when that runs low. Uses 1 W. |
 | Breaker Panel HP-9 | Mounts on a wall. Splits one line into nine, each with its own breaker. Works on any circuit, stock generators included. Uses 1 W. |
 | Transmission Pole HT-8 | Lattice mast that carries a line eight blocks up. Pair it with the Transmission Wire Tool for spans up to 100 m. Its lines stay in view and sag. Stock wires still show only with a wire tool in hand. Uses 1 W. |
-| Thermostat TH-1 | Wall control for a whole home. Runs the units linked to it with the Duct Tool, up to 30 m away. Needs no power wire. |
+| Thermostat TH-1 | Wall control for a whole home. Its screen shows the room, the target and whether it is heating or cooling. Runs the units linked to it with the Duct Tool, up to 30 m away. Needs no power wire. |
 | Supply Vent HV-2 | Keeps the room it hangs in comfortable. One per room, more for big halls. Gets its air through a duct. |
 | Duct Tool | Links climate units, thermostats and vents in any order. Repairs broken ducts. |
 | Air Conditioner HC-5 | Cooling only. Goes outdoors on a power wire. Up to 800 W, about 1,000 W in a heat wave. |
@@ -84,6 +86,19 @@ The wire tool's other button removes a machine's wire. Machines chained behind i
 
 The plant uses solar power first, then batteries, then generators. Generators left on cost no fuel until the others fall short, so they work as backup. Spare solar power charges the batteries. Generators do not charge them. Wiring a line directly to a source takes that source out of the pool until the wire is removed.
 
+### Run a company together
+
+Open COMPANY on any Handyman-NEXT screen, or type `/hm`, and press **ADMINS**.
+
+- Pick someone who is online and press **ADD ADMIN**. **REMOVE** takes them off again, online or not. A company can have 20 admins.
+- Admins can work the switchboards and breakers, add and remove machines, price and sell lines, and end agreements. They also get the company's messages about trips, low fuel and customers.
+- The Dukes, the company name and the list of admins stay with the owner. Sales are always paid to the owner. An admin sees what the company sold, but not what the owner buys.
+- You can own one company and help run any number of others. **WORK HERE** picks the one you are working for. New plants, breaker panels and meters you place belong to it. **LEAVE** gives up the job.
+- An admin can wire their own machine into the company's plant. It leaves the plant again when they do. Fuel and slots follow the game's own ownership and locks.
+- Chat commands: `/hm admins`, `/hm admin add <player number>`, `/hm admin remove <list number>`, `/hm work <company>` and `/hm leave <company>`.
+
+Homes are separate: thermostats, vents and transfer switches still answer to their owner and the owner's allies.
+
 ### Breakers
 
 Every line leaving a switchboard or a breaker panel has its own breaker. Open the panel, or press BREAKERS on the switchboard screen.
@@ -92,7 +107,7 @@ Every line leaving a switchboard or a breaker panel has its own breaker. Open th
 - A line that stays above its limit for about three seconds of power updates trips. Everything behind it goes dark and the other lines stay on. Short surges are ignored.
 - A tripped line stays off until someone presses RESET. It trips again if the load is still too high.
 - The owner gets a private message naming the line and its load. If the line fed a paying customer, the customer is told too. Nothing is billed while a breaker is off.
-- A switchboard answers to its owner only. The owner's allies can also work a wall panel.
+- A switchboard answers to its owner and the company's admins. The owner's allies can also work a wall panel.
 - If the supply itself is too small, the last lines go dark without tripping, and the screen says there is not enough power left.
 
 Breakers react to overloads only. The service meter handles customers who run out of Dukes.
@@ -126,7 +141,7 @@ Screens show how long things last at the present load: batteries until empty or 
 4. Press E on any of them. The screen shows every unit and room, what each one needs, and the watts in use. Set 50 to 90°F and a mode: auto, heat, cool or off.
 5. Fill a furnace from its screen while carrying gasoline and standing next to it.
 
-Ducts find their own way along ceilings and through walls, and everyone can see them. Every metre loses a little air, and duct under open sky loses about six times as much. Picking a thermostat and then a vent runs the duct from the nearest unit on that thermostat. Units on one thermostat share all its ducts. Ducts do not block movement.
+Ducts leave a furnace or heat pump through its lid and an air conditioner through its back. They find their own way along ceilings and through walls, and everyone can see them. Every metre loses a little air, and duct under open sky loses about six times as much. Picking a thermostat and then a vent runs the duct from the nearest unit on that thermostat. Units on one thermostat share all its ducts. Ducts do not block movement.
 
 Explosions tear ducts, and a duct falls when the block it hangs from or runs through is smashed. Vents behind the break get no air. The screen says which room is affected. Click the vent with the Duct Tool to repair it.
 
@@ -165,7 +180,7 @@ Thirty seconds in a room between 64 and 76°F, kept there by a powered unit, mak
 
 You get a message on screen the day before each season starts and again when it arrives.
 
-The Handyman Manager app changes the settings below for you. By hand, set `HmSeasons` to false on `hmThermostat` for the stock temperatures, and `HmSeasonDays` from 1 to 100 for the length of a season. The other settings sit there too, in `Handyman/Config/blocks.xml`. `HmShutOff` set to false lets power flow to customers without Dukes, and `HmHazards` set to false stops storms and blasts from breaking lines and ducts. Set `HmShelter` from 0 to 30, where 30 is the stock rule, and `HmComfort` to true or false. Restart the server after a change. Players receive the settings when they join, but they need the mod installed.
+The Handyman-NEXT Manager app changes the settings below for you. By hand, set `HmSeasons` to false on `hmThermostat` for the stock temperatures, and `HmSeasonDays` from 1 to 100 for the length of a season. The other settings sit there too, in `Handyman/Config/blocks.xml`. `HmShutOff` set to false lets power flow to customers without Dukes, and `HmHazards` set to false stops storms and blasts from breaking lines and ducts. Set `HmShelter` from 0 to 30, where 30 is the stock rule, and `HmComfort` to true or false. Restart the server after a change. Players receive the settings when they join, but they need the mod installed.
 
 ### Long lines and storms
 
@@ -212,7 +227,7 @@ Billing covers everything wired behind the meter, so give each customer their ow
 | `/hm account` | Read your current player number and balance. Give the number to the supplier. |
 | `/hm statement` | Read total sales, purchases, balance and active customer and supplier counts. |
 | `/hm company NorthGrid` | Rename your company to a unique name of 2 to 24 characters. |
-| `/hm bind East` | Register the nearest Handyman machine you own under the plant East. Repeat beside each bank. |
+| `/hm bind East` | Register the nearest Handyman-NEXT machine you own under the plant East. Repeat beside each bank. |
 | `/hm plants` | List your first ten plant names. |
 | `/hm plant East` | Check generation, fuel and availability, including remote banks. |
 | `/hm bank East 1` | Read position, fuel, remaining updates at the current load, wires and spare capacity. |
@@ -266,7 +281,7 @@ On Windows with PowerShell 7 and .NET Framework 4.x, run the following from the 
 .\package.ps1 -Game "D:\SteamLibrary\steamapps\common\7 Days To Die"
 ```
 
-The build produces `dist/Handyman-0.3.1.zip` and verifies it by extracting and comparing each packaged mod file. The archive holds the mod's Handyman folder and the Handyman Manager app. See [development and tests](DEVELOPMENT.md), [electricity research](research/electricity.md), [restoration trials](research/restoration.md) and [roadmap](ROADMAP.md).
+The build produces `dist/Handyman-NEXT-0.1.0.zip` and verifies it by extracting and comparing each packaged mod file. The archive holds the mod's Handyman folder and the Handyman-NEXT Manager app. See [development and tests](DEVELOPMENT.md), [electricity research](research/electricity.md), [restoration trials](research/restoration.md) and [roadmap](ROADMAP.md).
 
 ## License
 

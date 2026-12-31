@@ -8,15 +8,22 @@ using UnityEngine;
 namespace Handyman {
     [HarmonyPatch(typeof(Block),"OnBlockAdded")]
     static class Install {
+        // Meters and panels belong to the company their builder is working for. Say so, since it may not be their own.
+        static string For(UtilityBook b,PlatformUserIdentifierAbs who,string what){
+            if(who==null)return null;
+            string me=who.CombinedString,firm=b.Firm(me);
+            if(firm!=me)b.Notify(me,"This "+what+" belongs to "+b.For(firm).Company+", because you are working for it.");
+            return firm;
+        }
         static void Postfix(Vector3i __2,BlockValue __3,PlatformUserIdentifierAbs __4){
             var b=HandymanMod.Book;
             Climate.Placed(__2,__3,__4);
             if(b!=null && __3.type==HandymanMod.MeterBlock && !__3.ischild){
-                b.Placed(HandymanMod.Key(__2),__4==null?null:__4.CombinedString);
+                b.Placed(HandymanMod.Key(__2),For(b,__4,"meter"));
                 HandymanMod.Flush();
             }
             if(b!=null && __3.type==HandymanMod.PanelBlock && !__3.ischild){
-                b.RecordOwner(__2.x,__2.y,__2.z,__4==null?null:__4.CombinedString);
+                b.RecordOwner(__2.x,__2.y,__2.z,For(b,__4,"breaker panel"));
                 HandymanMod.Changed=true;
             }
             if(b!=null && __3.type==HandymanMod.TransferBlock && !__3.ischild){
@@ -45,7 +52,7 @@ namespace Handyman {
 
     internal static class Commands {
         static void Reply(ClientInfo who,string text) {
-            who.SendPackage(NetPackageManager.GetPackage<NetPackageChat>().Setup(EChatType.Global,-1,"Handyman | "+text,null,EMessageSender.Server,GeneratedTextManager.BbCodeSupportMode.NotSupported));
+            who.SendPackage(NetPackageManager.GetPackage<NetPackageChat>().Setup(EChatType.Global,-1,"Handyman-NEXT | "+text,null,EMessageSender.Server,GeneratedTextManager.BbCodeSupportMode.NotSupported));
         }
 
         static int Number(string s){
@@ -68,7 +75,7 @@ namespace Handyman {
                 // Solar banks span several blocks. Their circuit sits at the parent.
                 result=found.ischild?found.Block.multiBlockPos.GetParentPos(p,found):p;best=d;
             }
-            if(best>=16)throw new InvalidOperationException(bank?"Stand beside a Handyman switchboard, generator, battery or solar array.":"Stand within four blocks of a service meter.");
+            if(best>=16)throw new InvalidOperationException(bank?"Stand beside a Handyman-NEXT switchboard, generator, battery or solar array.":"Stand within four blocks of a service meter.");
             return result;
         }
         static string Details(UtilityBook b,ServiceAgreement c){
@@ -106,7 +113,7 @@ namespace Handyman {
             public override Vector3 Position(){return player.position;}
             public override string Name {get{return player.EntityName;}}
             public override Participant Find(int n){return n==Number?this:Lookup(n);}
-            public override void Send(string text){GameManager.ShowTooltip(player,"Handyman | "+text,false,false,0);}
+            public override void Send(string text){GameManager.ShowTooltip(player,"Handyman-NEXT | "+text,false,false,0);}
             public override void Show(string page){XUiC_Console.Receive(true,page,Vector3i.zero,Panel.Page(HandymanMod.Book,this,page,Vector3i.zero,0,null,false));}
         }
         static Participant Lookup(int n){
@@ -154,6 +161,7 @@ namespace Handyman {
                 var b=HandymanMod.Book;
                 if(b==null){who.Send("Accounts offline. Check server log.");return;}
                 string actor=who.Id.CombinedString;
+                string firm=b.Firm(actor);
                 var args=msg.Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries);
                 string op=args.Length>1?args[1].ToLowerInvariant():"panel";
                 if(op=="panel"){who.Show("company");return;}
@@ -161,13 +169,38 @@ namespace Handyman {
                 if(op=="company" && args.Length==3){
                     if(b.For(actor).Company==null)b.Found(actor,args[2]);else b.Rename(actor,args[2]);
                     result="Your company is now "+args[2]+".";
+                }else if(op=="admins"){
+                    var a=b.For(firm);
+                    result=a.Admins.Count==0?"No admins yet. Use /hm admin add <player number>.":(a.Company??"Your company")+" admins | "+String.Join(", ",a.Admins.Select((m,i)=>(i+1)+". "+m.Name).ToArray());
+                }else if(op=="admin" && args.Length==4 && (args[2]=="add" || args[2]=="remove")){
+                    if(args[2]=="add"){
+                        if(b.Firm(actor)!=actor)throw new InvalidOperationException("Only the owner can add admins. Work for your own company first.");
+                        var target=who.Find(Number(args[3]));
+                        if(target==null || target.Id==null)throw new InvalidOperationException("That player must be online. Ask for their /hm account number.");
+                        b.Company(actor,who.Name);
+                        b.AddAdmin(actor,target.Id.CombinedString,target.Name);
+                        result=target.Name+" is now an admin of "+b.For(actor).Company+".";
+                    }else{
+                        var mine=b.For(actor).Admins;
+                        int n=Number(args[3]);
+                        if(n>mine.Count)throw new InvalidOperationException("Check the list with /hm admins.");
+                        var m=mine[n-1];
+                        b.RemoveAdmin(actor,actor,m.Player);
+                        result=m.Name+" is no longer an admin.";
+                    }
+                    HandymanMod.Flush();PlantPool.Invalidate();
+                }else if((op=="work" || op=="leave") && args.Length==3){
+                    string owner=b.OwnerOfCompany(args[2]);
+                    if(op=="work")b.Work(actor,owner);else b.RemoveAdmin(actor,owner,actor);
+                    result=op=="work"?"You are now working for "+b.For(owner).Company+".":"You left "+b.For(owner).Company+".";
+                    HandymanMod.Flush();PlantPool.Invalidate();
                 }else if(op=="account"){
                     var a=b.For(actor);
                     result="Your player number is "+who.Number+". "+(a.Company??"Personal")+" | "+UtilityBook.Credits(a.Balance)+" Dukes paid in.";
                 }else if(op=="bind" && args.Length==3){
                     var p=Near(who,true);
-                    b.Company(actor,who.Name);
-                    PlantOperations.Register(b,GameManager.Instance.World,p,who.Id,args[2]);
+                    b.Company(firm,who.Name);
+                    PlantOperations.Register(b,GameManager.Instance.World,p,who.Id,args[2],firm);
                     HandymanMod.Flush();
                     result="Registered "+HandymanMod.Key(p)+" at "+args[2]+".";
                 }else if(op=="unbind"){
@@ -176,23 +209,23 @@ namespace Handyman {
                     HandymanMod.Flush();
                     result="Unregistered "+HandymanMod.Key(p)+".";
                 }else if(op=="plants"){
-                    var names=b.Units.Where(u=>u.Owner==actor).Select(u=>u.Name).Distinct().Take(10).ToArray();
+                    var names=b.Units.Where(u=>u.Owner==firm).Select(u=>u.Name).Distinct().Take(10).ToArray();
                     result=names.Length==0?"Stand by your industrial generator and use /hm bind <plant>.":"Your plants | "+String.Join(", ",names)+". Use /hm plant <name>.";
                 }else if(op=="bank" && args.Length==4){
-                    result=PlantOperations.Bank(b,actor,args[2],Number(args[3]));
+                    result=PlantOperations.Bank(b,firm,args[2],Number(args[3]));
                 }else if(op=="plan" && args.Length>=4){
-                    result=PlantOperations.Plan(b,actor,args[2],args.Skip(3).ToArray());
+                    result=PlantOperations.Plan(b,firm,args[2],args.Skip(3).ToArray());
                 }else if(op=="plant" && args.Length==3){
-                    result=PlantOperations.Summary(b,actor,args[2]);
+                    result=PlantOperations.Summary(b,firm,args[2]);
                 }else if(op=="inspect"){
                     var world=GameManager.Instance.World;
-                    result=StationWork.Inspect(b,actor,world,who.Position());
+                    result=StationWork.Inspect(b,firm,world,who.Position());
                     HandymanMod.Flush();
                 }else if(op=="commission"){
-                    result=StationWork.Commission(b,actor,Near(who,true));
+                    result=StationWork.Commission(b,firm,Near(who,true));
                     HandymanMod.Flush();
                 }else if(op=="site"){
-                    result=StationWork.Status(b,actor,args.Length==3?Number(args[2]):1);
+                    result=StationWork.Status(b,firm,args.Length==3?Number(args[2]):1);
                 }else if(op=="survey"){
                     var world=GameManager.Instance.World;
                     result=Reports.Survey(world,who.Position());
@@ -209,8 +242,9 @@ namespace Handyman {
                 }else if(op=="offer" && args.Length==4){
                     var target=who.Find(Number(args[2]));
                     if(target==null || target.Id==null)throw new InvalidOperationException("Customer must be online. Ask for their /hm account number.");
-                    b.Company(actor,who.Name);
-                    var c=b.Offer(actor,target.Id.CombinedString,HandymanMod.Key(Near(who)),Number(args[3]));
+                    string meter=HandymanMod.Key(Near(who));
+                    if(b.Installer(meter)==actor)b.Company(actor,who.Name);
+                    var c=b.Offer(actor,target.Id.CombinedString,meter,Number(args[3]));
                     HandymanMod.Flush();
                     if(HandymanMod.Book==null)throw new InvalidOperationException("Server save failed. Accounting suspended.");
                     target.Send(Details(b,c)+". /hm usage "+c.Number+", /hm accept "+c.Number+" [limit] or /hm cancel "+c.Number);
@@ -226,6 +260,7 @@ namespace Handyman {
                     result=Details(b,b.Get(actor,id));
                 }else{
                     who.Send("/hm account | statement | company <name> | offer <player number> <rate 1-100> | list | show, usage, accept or cancel <number>. Payments are in Dukes. The screens do all of this too.");
+                    who.Send("/hm admins | admin add <player number> | admin remove <list number> | work <company> | leave <company>");
                     who.Send("/hm plants | bind <name> | unbind | plant <name> | bank <name> <number> | plan <name> <loads>");
                     result="/hm survey | inspect | commission | site | meter | trace";
                 }

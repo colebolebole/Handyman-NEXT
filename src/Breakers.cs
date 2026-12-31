@@ -65,16 +65,16 @@ namespace Handyman {
                 panel.SendHasLocalChangesToRoot();
             }
         }
-        internal static string OwnerOf(UtilityBook b,PowerItem panel){return b.MachineOwner(panel.Position.x,panel.Position.y,panel.Position.z);}
+        internal static string OwnerOf(UtilityBook b,PowerItem panel){var p=panel.Position;var u=b.Units.FirstOrDefault(n=>n.At(p.x,p.y,p.z));return u!=null?u.Owner:b.MachineOwner(p.x,p.y,p.z);}
         internal static string Place(UtilityBook b,PowerItem panel){
             var p=panel.Position;
             var u=b.Units.FirstOrDefault(n=>n.At(p.x,p.y,p.z));
             return u==null?(IsWallPanel(panel)?"the breaker panel at ":"the switchboard at ")+Key(panel):u.Name;
         }
-        // A plant answers to its owner. A wall panel also answers to the owner's allies, who share the house.
+        // A plant answers to its company. A wall panel also answers to the owner's allies, who share the house.
         internal static bool May(UtilityBook b,PowerItem panel,string actor){
             string owner=OwnerOf(b,panel);
-            if(owner==null || owner==actor)return owner!=null;
+            if(owner==null || b.Runs(owner,actor))return owner!=null;
             return IsWallPanel(panel) && Friend(owner,actor);
         }
         // The owner, or someone on the owner's ally list.

@@ -23,7 +23,7 @@ namespace Handyman {
             s.Off=off;flipped.Add(meter);
         }
         public void SwitchMeter(string actor,string meter,bool on){
-            Require(Installer(meter)==actor,"Only the meter installer can do that.");
+            Require(Runs(Installer(meter),actor),"Only the meter installer can do that.");
             Require(!open.ContainsKey(meter),"This line has an agreement. End it first.");
             Switch(meter,!on);
         }
@@ -53,7 +53,7 @@ namespace Handyman {
         void Unpaid(ServiceAgreement c){
             c.Unpaid=true;flipped.Add(c.MeterId);
             Notify(c.CustomerId,"You ran out of Dukes, so your power at "+c.MeterId+" is off. Add Dukes at the meter to turn it back on.");
-            Notify(c.OwnerId,"The customer at "+c.MeterId+" ran out of Dukes. Their line is off until they pay.");
+            Tell(c.OwnerId,"The customer at "+c.MeterId+" ran out of Dukes. Their line is off until they pay.");
         }
         void WarnLow(Account a,long charge){
             if(a.Low || charge<=0 || a.Balance/charge>Warn)return;
@@ -97,7 +97,7 @@ namespace Handyman {
         // Cutting a machine's wire also takes off the machines behind it.
         public int Cut(string actor,int x,int y,int z){
             var u=Units.FirstOrDefault(n=>n.At(x,y,z));
-            Require(u!=null && u.Owner==actor,"That machine is not wired to a switchboard of yours.");
+            Require(u!=null && Runs(u.Owner,actor),"That machine is not wired to a switchboard of yours.");
             var rest=Behind(u);
             foreach(var n in rest)UnregisterUnit(actor,n.X,n.Y,n.Z);
             UnregisterUnit(actor,x,y,z);
@@ -106,7 +106,7 @@ namespace Handyman {
         // Taking a machine out of the list closes the gap, so the ones behind it keep working.
         public void Bridge(string actor,int x,int y,int z){
             var u=Units.FirstOrDefault(n=>n.At(x,y,z));
-            Require(u!=null && u.Owner==actor,"No machine of yours is registered here.");
+            Require(u!=null && Runs(u.Owner,actor),"No machine of yours is registered here.");
             foreach(var n in Units)if(n.Wire==At(u))n.Wire=u.Wire;
             UnregisterUnit(actor,x,y,z);
         }

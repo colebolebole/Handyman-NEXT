@@ -38,7 +38,7 @@ namespace Handyman {
         public static string Commission(UtilityBook book,string actor,Vector3i pos){
             var g=PowerManager.Instance.GetPowerItemByWorldPos(pos) as PowerGenerator;
             var te=g==null?null:g.TileEntity as TileEntityPowerSource;
-            if(te==null || PlantOperations.OwnerOf(te)!=actor)throw new InvalidOperationException("Stand beside your industrial bank or switchboard.");
+            if(te==null || PlantOperations.FirmOf(te)!=actor)throw new InvalidOperationException("Stand beside your industrial bank or switchboard.");
             var site=book.Candidate(actor,pos.x,pos.y,pos.z);
             if(!site.ClearOfReset(pos.x,pos.z))throw new InvalidOperationException("Part of this machine sits in a reset chunk. Move it at least one block farther out.");
             if(!Live(book,actor,g,site))throw new InvalidOperationException("Fuel and run the bank. Wire it directly to your meter with a powered load outside reset chunks.");

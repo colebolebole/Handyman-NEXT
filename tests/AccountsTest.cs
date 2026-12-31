@@ -10,6 +10,7 @@ class AccountsTest {
     }
     public static void Main(string[] args){
         string path=args[0];
+        checks+=StaffCases.Run(path+".staff");
         var b=UtilityBook.Load(path);
         b.Found("A","Volt");
         b.Found("B","West");

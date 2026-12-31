@@ -39,9 +39,11 @@ namespace Handyman {
         Transform[] switches; // Breaker handles, in wiring order.
         float[] thrown;
         int shown=-1;
+        ThermostatFace face;
         bool near=true;
         float look,revs,turn,crankFor;
 
+        void OnDestroy(){if(face!=null)face.Drop();}
         void Awake(){
             var body=transform.Find("Body");
             fine=body.Find("Fine");active=transform.Find("Activated");
@@ -55,6 +57,8 @@ namespace Handyman {
             var handles=new List<Transform>();
             for(Transform t;(t=body.Find("Move_Switch"+handles.Count))!=null;)handles.Add(t);
             switches=handles.ToArray();thrown=new float[switches.Length];
+            var screen=fine==null?null:fine.Find("Screen");
+            if(screen!=null)face=new ThermostatFace(screen.GetComponentInChildren<MeshRenderer>(true));
             hands=new List<Hand>();
             var found=new List<Transform>();
             var tongues=new List<Transform>();
@@ -109,7 +113,9 @@ namespace Handyman {
         bool looked;
         internal void Step(float dt){
             GridReading r;
-            if(!Placed || !Latest.TryGetValue(At,out r))r=new GridReading();
+            bool heard=Latest.TryGetValue(At,out r) && Placed;
+            if(!heard)r=new GridReading();
+            if(face!=null && heard)face.Show(r);
             if(Lab){Demand();Poll();}
             bool running=Working;
             if(fans.Length>0)Spin(running,r.A,dt);

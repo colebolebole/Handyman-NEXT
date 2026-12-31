@@ -1,10 +1,4 @@
-# TH-1 dial thermostat. Mounts on a wall.
+# TH-1 digital thermostat. Mounts on a wall.
+# The plate, ring and glass come from instruments.py. The game draws the screen, see src/ThermostatFace.cs.
 units("mm")
-Back = box(300,34,370) | bevel(all,12,2) | move(0,-17,0) | iron()
-Case = box(276,50,346) | bevel(all,18,3) | move(0,-56,0) | ivory()
-Seat = cyl(126,12,56,axis="y",at=(0,-84,34)) | iron()
-LampBar = box(170,8,40) | bevel(all,4) | move(0,-83,-132) | iron()
-Screws = [cyl(8,6,24,axis="y",at=(x,-82,z)) for (x,z) in [(-116,-150),(116,-150),(-116,152),(116,152)]] | steel()
-Conduit = cyl(11,90,24,at=(0,-20,240)) | steel()
-Gland = cyl(17,24,6,at=(0,-20,196)) | steel()
-Slots = [box(13,3,2.4) | rot(0,a,0) | move(x,-85.5,z) for (x,z,a) in [(-116,-150,20),(116,-150,70),(-116,152,-35),(116,152,5)]] | rubber()
+Back = box(270,30,270) | bevel(all,10,2) | move(0,-15,0) | iron()

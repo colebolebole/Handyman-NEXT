@@ -68,7 +68,7 @@ namespace Handyman {
         public void TripLine(string panel,string line,int watts,string label,string place,string owner){
             var b=Fit(panel,line);
             b.Tripped=true;
-            if(owner!=null)Notify(owner,label+" at "+place+" tripped at "+watts+" W. Its limit is "+b.Limit+" W. Turn something off, then reset the breaker.");
+            if(owner!=null)Tell(owner,label+" at "+place+" tripped at "+watts+" W. Its limit is "+b.Limit+" W. Turn something off, then reset the breaker.");
             TellCustomer(line,"tripped its breaker at the supplier. You are not billed while it is off.",owner);
         }
         public void TellCustomer(string line,string what,string actor){

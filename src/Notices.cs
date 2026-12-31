@@ -23,7 +23,7 @@ namespace Handyman {
         void NotifyEnd(ServiceAgreement c,bool wasActive,string actor){
             string text="Agreement #"+c.Number+" at "+c.MeterId+" "+(wasActive?"stopped billing: ":"withdrawn: ")+c.EndReason+".";
             bool live=wasActive && c.EndReason!="meter removed";
-            if(actor!=c.OwnerId)Notify(c.OwnerId,text+(live?ShutOff?" The line is off.":" The line is still live and unbilled.":""));
+            Tell(c.OwnerId,text+(live?ShutOff?" The line is off.":" The line is still live and unbilled.":""),actor);
             if(c.CustomerId!=null && actor!=c.CustomerId)Notify(c.CustomerId,text);
         }
 
@@ -35,7 +35,7 @@ namespace Handyman {
             if(fuel==0){
                 if(u.Fuel==FuelWatch.Unseen)return false;
                 u.Fuel=FuelWatch.Unseen;
-                Notify(u.Owner,bank+" is out of fuel. Its line is down.");
+                Tell(u.Owner,bank+" is out of fuel. Its line is down.");
                 return true;
             }
             if(!on || remaining<0)return false;
@@ -48,7 +48,7 @@ namespace Handyman {
             if(u.Fuel==FuelWatch.Low)return false;
             u.Fuel=FuelWatch.Low;
             u.WarnedFuel=fuel;
-            Notify(u.Owner,bank+" is low on fuel, about "+remaining+" updates left at this load.");
+            Tell(u.Owner,bank+" is low on fuel, about "+remaining+" updates left at this load.");
             return true;
         }
     }

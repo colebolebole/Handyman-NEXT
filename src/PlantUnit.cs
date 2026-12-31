@@ -58,7 +58,7 @@ namespace Handyman {
         }
         public void UnregisterUnit(string actor,int x,int y,int z){
             var unit=Units.FirstOrDefault(u=>u.At(x,y,z));
-            Require(unit!=null && unit.Owner==actor,"No bank registered to you here.");
+            Require(unit!=null && Runs(unit.Owner,actor),"No bank registered to you here.");
             ReleaseUnit(x,y,z);
             Units.Remove(unit);
         }
@@ -66,7 +66,7 @@ namespace Handyman {
             var gone=Units.FirstOrDefault(u=>u.At(x,y,z));
             var rest=gone==null?new List<PlantUnit>():Behind(gone);
             foreach(var u in rest)UnregisterUnit(u.Owner,u.X,u.Y,u.Z);
-            if(rest.Count>0)Notify(gone.Owner,"A machine in "+gone.Name+" is gone, and "+rest.Count+(rest.Count==1?" machine":" machines")+" wired through it lost the connection.");
+            if(rest.Count>0)Tell(gone.Owner,"A machine in "+gone.Name+" is gone, and "+rest.Count+(rest.Count==1?" machine":" machines")+" wired through it lost the connection.");
             ReleaseUnit(x,y,z);
             return Units.RemoveAll(u=>u.At(x,y,z))>0;
         }

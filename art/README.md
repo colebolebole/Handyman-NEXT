@@ -28,9 +28,17 @@ Run `.\art\models.ps1` to build all models in parallel into Handyman/Models. It 
 
 To photograph the set in the game engine, run `.\test-mod.ps1 -Trial photos1 -Suite Models -Graphics` and look in run/photos1/data/Mods/Z_Lab.
 
+# Finish
+
+`bake.py` paints a clean finish: light grey cabinets, charcoal trim and plain steel exhausts, with only light handling marks. Set `HM_WORN=1` before baking for the older rusty green look.
+
+Without Sculta, `recover.py` rebuilds the raw models from shipped ones that still have the old paint, such as those in v0.3.1, so they can be baked again. It matches each piece to its part in the `.sculta` file by place and colour. `view.py` draws baked models without the game.
+
 # Instruments and moving parts
 
 `dials.py` prints every dial face into Handyman/Models/dials.jpg. `instruments.py` places dials, glass, needles, lamps and registers on the models. Parts named `Move_` turn about their own pivot, `Lit_` parts have an on and an off material, and `Glass` uses the game's glass shader. `src/GridMotion.cs` drives them from readings the server sends once a second to players within 36 m. The generator shakes, turns its fan and lifts its rain cap only while it carries load.
+
+The thermostat has a screen instead of a dial. `dials.py` writes its ticks, figures and words to Handyman/Models/thermostat.png, and `src/ThermostatFace.cs` puts them together for each placed thermostat.
 
 # Screens
 

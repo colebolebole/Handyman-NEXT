@@ -173,7 +173,7 @@ namespace Handyman {
             return materials["Thread"]=m;
         }
         static bool Loose(string node){
-            return node=="Glass" || node.StartsWith("Move_",StringComparison.Ordinal) || node.StartsWith("Lit_",StringComparison.Ordinal);
+            return node=="Glass" || node=="Screen" || node.StartsWith("Move_",StringComparison.Ordinal) || node.StartsWith("Lit_",StringComparison.Ordinal);
         }
         static Transform Child(Transform parent,string name,Vector3 at){
             var t=parent.Find(name);
@@ -210,6 +210,7 @@ namespace Handyman {
                 materials[key]=made;
                 return made;
             }
+            if(key=="Screen")return materials[key]=ThermostatFace.Material(stock.shader); // Until a placed thermostat paints its own.
             if(key=="Flame"){
                 // Burning gas adds light to whatever is behind it.
                 foreach(var name in new[]{"Legacy Shaders/Particles/Additive","Particles/Additive","Mobile/Particles/Additive","Legacy Shaders/Particles/Additive (Soft)","Particles/Standard Unlit","Legacy Shaders/Transparent/Diffuse"}){

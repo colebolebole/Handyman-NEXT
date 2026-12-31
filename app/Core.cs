@@ -30,7 +30,7 @@ namespace HandymanManager {
         // The thermostat block only, so a property of the same name elsewhere is never touched.
         static Match Block(string xml){
             var m=Regex.Match(xml,"<block\\s+name=\"hmThermostat\".*?</block>",RegexOptions.Singleline);
-            if(!m.Success)throw new Trouble("This copy of Handyman has no settings this app understands. Install it again.");
+            if(!m.Success)throw new Trouble("This copy of Handyman-NEXT has no settings this app understands. Install it again.");
             return m;
         }
         static Regex Value(string name){return new Regex("(<property\\s+name=\""+name+"\"\\s+value=\")([^\"]*)(\")");}

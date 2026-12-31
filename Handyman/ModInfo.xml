@@ -1,7 +1,7 @@
 <xml>
   <Name value="Handyman"/>
-  <DisplayName value="Handyman Mod"/>
+  <DisplayName value="Handyman-NEXT"/>
   <Description value="Industrial electricity and utility metering. Experimental dedicated server build."/>
-  <Author value="Handyman"/>
-  <Version value="0.3.1"/>
+  <Author value="Handyman-NEXT"/>
+  <Version value="0.1.0"/>
 </xml>

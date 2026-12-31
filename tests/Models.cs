@@ -131,7 +131,7 @@ public class ModelsLab : IModApi {
         type.GetField("Lab",f).SetValue(null,true);
         var at=new Vector3i(1,1,Array.IndexOf(names,n));
         var latest=(System.Collections.Generic.Dictionary<Vector3i,GridReading>)type.GetField("Latest",f).GetValue(null);
-        latest[at]=new GridReading{A=.62f,B=.74f,C=.45f,Watts=900,Kwh=347.2f,Lamps=n=="hmSwitchboard"?1|2|8|64|128|256|2048|1<<19|1<<21:n=="hmBreakerPanel"?0x1F7|3<<9|1<<19:n=="hmTransferSwitch"?1|2:n=="hmGridBattery"?15:n=="hmServiceMeter"?1:1|2|4};
+        latest[at]=new GridReading{A=n=="hmThermostat"?.625f:.62f,B=.7375f,C=.45f,Watts=900,Kwh=347.2f,Lamps=n=="hmSwitchboard"?1|2|8|64|128|256|2048|1<<19|1<<21:n=="hmBreakerPanel"?0x1F7|3<<9|1<<19:n=="hmTransferSwitch"?1|2:n=="hmGridBattery"?15:n=="hmServiceMeter" || n=="hmThermostat"?1:1|2|4};
         type.GetField("At",f).SetValue(m,at);type.GetField("Placed",f).SetValue(m,true);
         var step=type.GetMethod("Step",f);
         for(int i=0;i<200;i++)step.Invoke(m,new object[]{.02f});

@@ -55,12 +55,12 @@ namespace Handyman {
             var root=line.GetRoot();
             string owner=HandymanMod.Book.MachineOwner(root.Position.x,root.Position.y,root.Position.z);
             var source=root.TileEntity as TileEntityPowerSource;
-            if(source!=null)owner=PlantOperations.OwnerOf(source);
+            if(source!=null)owner=PlantOperations.FirmOf(source);
             line.RemoveSelfFromParent();
             var tile=from.TileEntity;
             if(tile!=null){tile.CreateWireDataFromPowerItem();tile.SendWireData();tile.RemoveWires();tile.DrawWires();}
             Debug.Log("[Handyman] A storm brought down the line from "+HandymanMod.Key(from.Position)+" to "+HandymanMod.Key(line.Position));
-            if(owner!=null)HandymanMod.Book.Notify(owner,"The storm brought down your line between "+HandymanMod.Key(from.Position)+" and "+HandymanMod.Key(line.Position)+". Reconnect it with the Transmission Wire Tool.");
+            if(owner!=null)HandymanMod.Book.Tell(owner,"The storm brought down your line between "+HandymanMod.Key(from.Position)+" and "+HandymanMod.Key(line.Position)+". Reconnect it with the Transmission Wire Tool.");
             HandymanMod.Changed=true;
         }
         internal static bool Any(){

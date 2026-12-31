@@ -33,11 +33,28 @@ PAINT = {  # name: (coat, coat_rough, coat_metal, chip, rust, bare_colour)
     'CellGlass':((.020,.030,.060), .10, 0.0, 0.00, 0.00),
     'Cell':     ((.045,.085,.200), .13, 0.35, 0.00, 0.00),
 }
+# The house finish: light grey cabinets, charcoal trim, plain steel exhausts, kept clean. Set HM_WORN=1 for the old rusty green look.
+CLEAN = not os.environ.get('HM_WORN')
+if CLEAN: PAINT.update({
+    'Enamel':   ((.735,.745,.725), .46, 0.0, 1.00, 0.50),
+    'Safety':   ((.905,.620,.095), .44, 0.0, 0.70, 0.30),
+    'Vermilion':((.720,.095,.075), .40, 0.0, 0.50, 0.20),
+    'Toggle':   ((.760,.095,.080), .34, 0.0, 0.00, 0.00),
+    'Iron':     ((.185,.188,.192), .52, 0.10, 0.50, 0.25),
+    'Slate':    ((.330,.405,.450), .36, 0.10, 0.90, 0.40),
+    'Almond':   ((.760,.755,.715), .36, 0.05, 0.90, 0.40),
+    'Galv':     ((.700,.705,.705), .42, 0.70, 0.00, 0.20),
+    'Oxide':    ((.560,.560,.545), .44, 0.85, 0.00, 0.35),      # Exhausts and burner plates: bare, slightly heat-dulled steel.
+    'Ivory':    ((.870,.845,.760), .40, 0.0, 0.00, 0.00),
+})
+# Parts that need another coat on light cabinets: dark badges, and a dark hearth behind the flames.
+REPAINT = {('HG30', 'Badge'): 'Iron', ('HX9', 'Badge'): 'Iron', ('HF4', 'Hearth'): 'Iron'} if CLEAN else {}
 GLOW = ('Signal', 'Lamp')
 PLAIN = {  # Unweathered instrument materials: linear colour, metal, roughness, glow
     'Dial': ((1, 1, 1), 0, .62, (0, 0, 0)), 'Glass': ((1, 1, 1), 0, .05, (0, 0, 0)), 'Needle': ((.012, .011, .010), 0, .45, (0, 0, 0)),
     'NeedleLight': ((.78, .16, .03), 0, .5, (0, 0, 0)), 'Disc': ((.72, .73, .75), 1, .28, (0, 0, 0)),
     'DialT': ((1, 1, 1), 0, .62, (0, 0, 0)), 'NeedleRed': ((.42, .02, .012), 0, .45, (0, 0, 0)), 'LitBlue': ((.02, .10, .24), 0, .25, (.12, .55, 1.)),
+    'Screen': ((.012, .012, .013), 0, .22, (0, 0, 0)),
     'Flame': ((.30, .09, .01), 0, .6, (1., .36, .04)), 'FlameCore': ((.10, .16, .35), 0, .6, (.45, .70, 1.)),
     'LitGreen': ((.02, .17, .04), 0, .25, (.10, 1., .22)), 'LitAmber': ((.30, .13, .01), 0, .25, (1., .42, .03)),
     'LitRed': ((.24, .015, .01), 0, .25, (1., .05, .025)), 'LitWhite': ((.36, .35, .30), 0, .25, (1., .88, .66)),
@@ -163,7 +180,7 @@ def occlusion(P, N, tris, kind):
     return np.clip(ao, 0, 1)
 
 def bake(src, out, size=2048, kind='floor'):
-    t0 = time.time(); name = os.path.splitext(os.path.basename(src))[0]; parts = load(src)
+    t0 = time.time(); name = os.path.splitext(os.path.basename(src))[0]; parts = [(p[0], REPAINT.get((name, p[0].split('.')[0].rstrip('0123456789_')), p[1]), *p[2:]) for p in load(src)]
     baked, plain = instruments.build(name); parts += baked
     solid = [p for p in parts if p[1] not in GLOW]; glow = [p for p in parts if p[1] in GLOW]
     alltris = np.concatenate([p[2][p[4]] for p in parts])
@@ -230,7 +247,7 @@ def bake(src, out, size=2048, kind='floor'):
     ao = occlusion(P, N, alltris, kind)
     # ---- weathering, all in model space so it crosses seams without a break
     # Household units saw a gentler life than plant machinery, and no two wear in the same places.
-    home = name in ('HC5', 'HH7', 'HF4', 'HV2', 'TH1'); calm = .125 if home else 0
+    home = CLEAN or name in ('HC5', 'HH7', 'HF4', 'HV2', 'TH1'); calm = .30 if CLEAN else .125 if home else 0; grime = .16 if CLEAN else 1
     nz = Noise(5 if not home else 20+sum(map(ord, name))); up = N[:, 1]; flat = np.abs(up); span = P[:, 1]-alltris[..., 1].min(); height = np.ptp(alltris[..., 1])
     big = nz(P, 2.3, 4, 0); mid = nz(P, 11, 4, 1); fine = nz(P, 70, 3, 2); grain = nz(P, 330, 2, 0)
     tall = P*np.array([1, .045, 1]); run = nz(tall, 26, 4, 1)*(1-ss(flat, .3, .75))
@@ -244,9 +261,9 @@ def bake(src, out, size=2048, kind='floor'):
     if zinc.any():
         cells = np.random.default_rng(3).random((26000, 3)); q = P[zinc]*np.array([1, 1, 1]); lo = P[zinc].min(0)-.01; sp = np.ptp(P[zinc], axis=0)+.02
         k = spatial.cKDTree(cells*sp+lo).query(q)[1]; tone = np.random.default_rng(4).random(26000)[k]
-        col[zinc] *= (.97+.06*tone)[:, None]; rough[zinc] += (tone-.5)*.26
+        col[zinc] *= (.985+.03*tone if CLEAN else .97+.06*tone)[:, None]; rough[zinc] += (tone-.5)*(.07 if CLEAN else .26)
     # Sun-faded, uneven coat with fine handling scratches.
-    fade = ((.965+.05*mid+.06*(big-.5)) if home else (.90+.20*mid+.10*(big-.5)))[:, None]; col = col*fade
+    fade = (.985+.02*mid+.015*(big-.5) if CLEAN else (.965+.05*mid+.06*(big-.5)) if home else (.90+.20*mid+.10*(big-.5)))[:, None]; col = col*fade
     sun = ss(up, .2, .9)*.16*(chipk > 0); col = lerp(col, col.mean(1)[:, None]*.5+col*.5+.05, sun)
     scr = np.maximum.reduce([ss(nz(P*np.array(a), 120, 2, k), .86, .93) for k, a in enumerate([(1, .05, 1), (.05, 1, 1), (1, 1, .05)])])*ss(mid, .45, .75)*(.35 if home else 1)
     # Bare metal shows where edges get knocked, wider where the noise says so.
@@ -261,8 +278,9 @@ def bake(src, out, size=2048, kind='floor'):
     rust = np.clip(chip*ss(big*.5+fine*.5+low*.35, .34, .56)+rustk*ss(seam*.55+low*.42+mid*.35+big*.18, .74, 1.0)*(.55+.45*fine), 0, 1)*np.clip(rustk*1.4, 0, 1)
     if home:      # Young damage: a bright rim of bare steel between the paint and the rust.
         core = ss(mid*.55+fine*.30+big*.35+low*.16+(1-ao)*.06, .85+calm, .90+calm); rust = np.where(chipk > .3, rust*np.clip(core+.75*ss(seam, .7, 1)*fine, 0, 1), rust)
-    rust[mats == 'Oxide'] = .55+.45*mid[mats == 'Oxide']
-    bleed = np.clip(ss(run, .56, .86)*(.35+.65*ss(big+low*.3, .4, .7))*np.clip(rustk, 0, 1)*.50+around*.45*np.clip(rustk, 0, 1), 0, .75)*(1-chip)*(.45 if home else 1)
+    if not CLEAN: rust[mats == 'Oxide'] = .55+.45*mid[mats == 'Oxide']
+    if CLEAN: rust *= .15; chip *= .8
+    bleed = np.clip(ss(run, .56, .86)*(.35+.65*ss(big+low*.3, .4, .7))*np.clip(rustk, 0, 1)*.50+around*.45*np.clip(rustk, 0, 1), 0, .75)*(1-chip)*(.45 if home else 1)*(.12 if CLEAN else 1)
     steel = np.array([.76, .75, .73]); r1 = np.array([.330, .195, .130]); r2 = np.array([.500, .310, .190]); r3 = np.array([.190, .130, .105])
     bare = chip*(1-rust)
     if home: steel = steel*.80
@@ -273,9 +291,9 @@ def bake(src, out, size=2048, kind='floor'):
     s = scr*(1-rust)*paint; col = lerp(col, col*1.35+.05, s*.5); rough -= s*.06
     # Oil and soot settle in crevices, dust on ledges and near the ground.
     cav = np.clip(ss(1-ao, .30, .90)*0.60+(1-ss(dc, .001, .012))*.45*(.5+mid), 0, .85); clean = np.where(np.isin(mats, ('Cell', 'CellGlass')), .25, np.where(mats == 'Ivory', .55, np.where(zinc, .45, 1.)))
-    cav *= clean; col = lerp(col, col*np.array([.42, .38, .34]), cav); rough = rough*(1-cav*.5)+cav*.40; metal *= 1-cav*.45
-    drip = ss(run, .5, .8)*(.09 if home else .20)*clean*(1-ss(flat, .3, .7)); col = lerp(col, col*np.array([.62, .57, .50]), drip)
-    dust = np.clip(ss(up, .55, .95)*(.12+.38*ss(big*.6+mid*.4, .45, .8))+low*.22*(.4+mid), 0, .6)*np.where(np.isin(mats, ('Cell', 'CellGlass')), .30, np.where(zinc, .35, 1.))
+    cav *= clean*(.6 if CLEAN else 1); col = lerp(col, col*np.array([.42, .38, .34]), cav); rough = rough*(1-cav*.5)+cav*.40; metal *= 1-cav*.45
+    drip = ss(run, .5, .8)*(.09 if home else .20)*grime*clean*(1-ss(flat, .3, .7)); col = lerp(col, col*np.array([.62, .57, .50]), drip)
+    dust = np.clip(ss(up, .55, .95)*(.12+.38*ss(big*.6+mid*.4, .45, .8))+low*.22*(.4+mid), 0, .6)*np.where(np.isin(mats, ('Cell', 'CellGlass')), .30, np.where(zinc, .35, 1.))*grime
     col = lerp(col, np.tile(np.array([.50, .455, .39]), (len(P), 1))*(.85+.3*fine)[:, None], dust); rough = rough*(1-dust)+dust*.93; metal *= 1-dust*.8
     rough = np.clip(rough+(grain-.5)*.10+(mid-.5)*.10, .05, 1); col = np.clip(col*(.955+.09*grain)[:, None], 0, 1)
     # Relief in metres: coat thickness, pitting, orange peel.

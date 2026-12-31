@@ -6,7 +6,7 @@ Your normal game, mods and saves are not touched. EAC is off because the mod run
   .\play.ps1 -Prepare   build the plant without opening the game
   .\play.ps1 -Photo     take the check photos and quit. -Only 'h\d' takes the matching ones
 #>
-param([switch]$Rebuild,[switch]$Photo,[string]$Only='',[switch]$Prepare,[string]$Game='D:\SteamLibrary\steamapps\common\7 Days To Die')
+param([switch]$Rebuild,[switch]$Photo,[string]$Only='',[switch]$Prepare,[string]$Game=(& "$PSScriptRoot\find-game.ps1"))
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 if(Get-Process 7DaysToDie -ErrorAction SilentlyContinue){throw 'Close 7 Days to Die first.'}
@@ -25,7 +25,7 @@ if($Rebuild -or !(Test-Path "$data\Mods\HandymanTour\Lab.dll")){
     Copy-Item Handyman "$data\Mods\Handyman" -Recurse
     Copy-Item "run\$trial\data\Saves" "$data\Saves" -Recurse
     Copy-Item "run\$trial\data\Mods\Z_Lab\site.txt","run\$trial\data\Mods\Z_Lab\owner.txt" $tour
-    '<xml><Name value="HandymanTour"/><DisplayName value="Handyman Tour"/><Description value="Opens the show plant"/><Author value="Handyman"/><Version value="1.0.0"/></xml>' | Set-Content "$tour\ModInfo.xml"
+    '<xml><Name value="HandymanTour"/><DisplayName value="Handyman-NEXT Tour"/><Description value="Opens the show plant"/><Author value="Handyman"/><Version value="1.0.0"/></xml>' | Set-Content "$tour\ModInfo.xml"
     . .\build-mod.ps1 -Game $Game -SkipCompile
     # Named Lab because the mod shares its internals with that name only.
     & $compiler /noconfig /nologo /nowarn:1701 /target:library /nostdlib "/r:$refs,$PSScriptRoot\Handyman\Handyman.dll,$managed\UnityEngine.ScreenCaptureModule.dll" "/out:$tour\Lab.dll" tour\Tour.cs

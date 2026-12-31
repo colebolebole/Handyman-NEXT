@@ -6,13 +6,14 @@ using UnityEngine;
 
 namespace Handyman {
     public static class PlantOperations {
-        public static void Register(UtilityBook book,World world,Vector3i pos,PlatformUserIdentifierAbs actor,string name) {
+        public static void Register(UtilityBook book,World world,Vector3i pos,PlatformUserIdentifierAbs actor,string name,string owner=null) {
             var tile=world.GetTileEntity(pos) as TileEntityPowerSource;
-            if(tile==null || actor==null || OwnerOf(tile)!=actor.CombinedString)
+            owner=owner??(actor==null?null:actor.CombinedString);
+            if(tile==null || actor==null || !book.Runs(owner,actor.CombinedString) || !book.Runs(OwnerOf(tile),actor.CombinedString))
                 throw new InvalidOperationException("Only the owner of this power source can register it.");
             var node=PowerManager.Instance.GetPowerItemByWorldPos(pos) as PowerSource;
-            if(node==null || !HandymanMod.PlantBlock(world.GetBlock(pos).type))throw new InvalidOperationException("Only Handyman plant equipment can be registered.");
-            string owner=actor.CombinedString;
+            if(node==null || !HandymanMod.PlantBlock(world.GetBlock(pos).type))throw new InvalidOperationException("Only Handyman-NEXT plant equipment can be registered.");
+            if(!book.Runs(owner,OwnerOf(tile)))throw new InvalidOperationException("That machine belongs to someone outside "+(book.For(owner).Company??"this company")+".");
             var board=Board(book,owner,name);
             if(PlantPool.IsBoard(node)){
                 if(board!=null)throw new InvalidOperationException("This plant already has a switchboard.");
@@ -64,18 +65,19 @@ namespace Handyman {
             if(add.Parent!=null || add.Children.Count>0)throw new InvalidOperationException("That machine has its own wires to other things. Cut those first.");
             var home=unit(hub);
             if(home==null){
-                b.Company(me,player);
-                Register(b,world,hub.Position,actor,b.NewPlant(me));
+                string firm=StartFor(b,hub.TileEntity as TileEntityPowerSource,me);
+                b.Company(firm,player);
+                Register(b,world,hub.Position,actor,b.NewPlant(firm),firm);
                 home=unit(hub);
             }
             string wire=PlantPool.IsBoard(hub)?null:HandymanMod.Key(hub.Position);
             if(known!=null){
-                if(!String.Equals(known.Name,home.Name,StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException("That machine belongs to "+known.Name+". Cut its wire first.");
+                if(known.Owner!=home.Owner || !String.Equals(known.Name,home.Name,StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException("That machine belongs to "+known.Name+". Cut its wire first.");
                 if(known.Wire==wire)return "Already connected.";
                 known.Wire=wire;
                 return "Wire moved.";
             }
-            Register(b,world,add.Position,actor,home.Name);
+            Register(b,world,add.Position,actor,home.Name,home.Owner);
             unit(add).Wire=wire;
             return null;
         }
@@ -83,7 +85,7 @@ namespace Handyman {
             var s=PowerManager.Instance.GetPowerItemByWorldPos(p) as PowerSource;
             var tile=s==null?null:s.TileEntity as TileEntityPowerSource;
             if(tile==null || !HandymanMod.PlantBlock(s.BlockID))throw new InvalidOperationException("That machine cannot join a plant.");
-            if(OwnerOf(tile)!=actor)throw new InvalidOperationException("Both machines must be yours.");
+            if(!HandymanMod.Book.Runs(FirmOf(tile),actor))throw new InvalidOperationException("Both machines must be yours, or belong to a company you run.");
             return s;
         }
         internal static string OwnerOf(TileEntityPowerSource tile){
@@ -92,12 +94,23 @@ namespace Handyman {
             var p=tile.ToWorldPos();
             return HandymanMod.Book==null?null:HandymanMod.Book.MachineOwner(p.x,p.y,p.z);
         }
+        // The company a machine works for: its plant's owner, or whoever placed it.
+        internal static string FirmOf(TileEntityPowerSource tile){
+            var p=tile.ToWorldPos();
+            var u=HandymanMod.Book==null?null:HandymanMod.Book.Units.FirstOrDefault(n=>n.At(p.x,p.y,p.z));
+            return u!=null?u.Owner:OwnerOf(tile);
+        }
+        // A new plant belongs to the company its builder is working for, when that company may use the machine.
+        internal static string StartFor(UtilityBook b,TileEntityPowerSource tile,string actor){
+            string firm=b.Firm(actor),placed=OwnerOf(tile);
+            return b.Runs(firm,placed)?firm:placed;
+        }
         internal static PowerSource Resolve(PlantUnit unit){
             var p=new Vector3i(unit.X,unit.Y,unit.Z);
             var g=PowerManager.Instance.GetPowerItemByWorldPos(p) as PowerSource;
             if(g==null || !HandymanMod.PlantBlock(g.BlockID))return null;
             var tile=g.TileEntity as TileEntityPowerSource;
-            if(tile!=null && OwnerOf(tile)!=unit.Owner)return null;
+            if(tile!=null && HandymanMod.Book!=null && !HandymanMod.Book.Runs(unit.Owner,OwnerOf(tile)))return null; // Placed by someone who left.
             return g;
         }
         static int Available(PowerSource s){

@@ -332,7 +332,7 @@ namespace Handyman {
                 var room=ReadingFor(b,p);
                 r.A=(float)Scale(room);r.B=(float)Scale(p.Target);
                 int way=Way(p);
-                r.Lamps=(way>0?1:0)|(way<0?2:0);
+                r.Lamps=(way>0?1:0)|(way<0?2:0)|(p.Mode==3?4:0);
                 return r;
             }
             var node=Node(p);
@@ -388,6 +388,18 @@ namespace Handyman {
             var d=v.Block.shape.GetRotation(v)*Vector3.back;
             return At(vent)+new Vector3i(Mathf.RoundToInt(d.x),Mathf.RoundToInt(d.y),Mathf.RoundToInt(d.z));
         }
+        // The way a unit's back faces, counted as in DuctRoute.Ways.
+        static int Back(World w,ClimatePart unit){
+            var d=Behind(w,unit)-At(unit);
+            for(int i=0;i<6;i++)if(DuctRoute.Ways[i,0]==d.x && DuctRoute.Ways[i,1]==d.y && DuctRoute.Ways[i,2]==d.z)return i;
+            return -1;
+        }
+        // Tells a client which machine a duct starts at, so it can draw the joint.
+        static string Unit(UtilityBook b,ClimatePart vent){
+            var at=DuctRoute.Read(vent.Link);
+            var s=at.Count==0?null:b.ClimateAt(at[0].X,at[0].Y,at[0].Z);
+            return s==null || s.Is(ClimateMath.Vent)?"":s.Is(ClimateMath.Furnace)?"f:":s.Is(ClimateMath.Pump)?"h:":"a:";
+        }
         static bool Tall(string kind){return kind==ClimateMath.Pump || kind==ClimateMath.Furnace;}
         internal static string Link(UtilityBook b,string actor,ClimatePart from,ClimatePart to){
             ClimatePart source,child;
@@ -415,7 +427,11 @@ namespace Handyman {
             var end=Behind(w,child);
             var shut=new HashSet<Vector3i>(b.Climate.SelectMany(p=>Tall(p.Kind)?new[]{At(p),At(p)+Vector3i.up}:new[]{At(p)}));
             int indoors=0;
-            var path=DuctRoute.Find(Of(start),Of(end),source.Is(ClimateMath.Furnace)?0:-1,c=>Price(w,new Vector3i(c.X,c.Y,c.Z),shut));
+            // Tall units blow out of the lid. An air conditioner has its fan there, so its duct leaves at the back.
+            int first=source.Is(ClimateMath.Vent)?-1:Tall(source.Kind)?0:Back(w,source);
+            Func<Cell,double> price=c=>Price(w,new Vector3i(c.X,c.Y,c.Z),shut);
+            var path=DuctRoute.Find(Of(start),Of(end),first,price);
+            if(path==null && first>=0)path=DuctRoute.Find(Of(start),Of(end),-1,price);
             if(path==null)return null;
             foreach(var c in path)if(!w.IsOpenSkyAbove(c.X,c.Y,c.Z))indoors++;
             b.Join(source,child,DuctRoute.Write(DuctRoute.Corners(path)),indoors,path.Count-indoors);
@@ -453,7 +469,7 @@ namespace Handyman {
             if(b==null)return;
             var list=new List<string>();
             foreach(var p in b.Climate.Where(p=>p.Link!=null && (At(p).ToVector3()-at).sqrMagnitude<110*110).OrderBy(p=>(At(p).ToVector3()-at).sqrMagnitude).Take(400).OrderBy(p=>p.X).ThenBy(p=>p.Y).ThenBy(p=>p.Z)){
-                list.Add(p.Path!=null?(p.Break>0?"B"+p.Break+"/":"D")+p.Path+"|"+HandymanMod.Key(At(p)):"W"+p.Link+"|"+HandymanMod.Key(At(p)));
+                list.Add(p.Path!=null?(p.Break>0?"B"+p.Break+"/":"D")+Unit(b,p)+p.Path+"|"+HandymanMod.Key(At(p)):"W"+p.Link+"|"+HandymanMod.Key(At(p)));
             }
             foreach(var u in b.Units.Where(u=>Math.Abs(u.X-at.x)<110 && Math.Abs(u.Z-at.z)<110).Take(400)){
                 string end=PlantOperations.WireEnd(b,u);

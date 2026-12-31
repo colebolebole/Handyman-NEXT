@@ -1,6 +1,6 @@
 """Writes the screen layout and its small icons. Usage: python art/screens.py <Config/XUi_InGame> <UIAtlas folder>
 
-One window holds seven pages. Names starting with hm_ are values the server sends (src/Panel.cs)
+One window holds eight pages. Names starting with hm_ are values the server sends (src/Panel.cs)
 or that src/Console.cs works out. Coordinates run right and down from the window's top left.
 """
 import sys, math
@@ -52,9 +52,9 @@ def pager(x, y):
     text(x + 44, y + 4, 80, 24, 'sheets', 20, CREAM, 'center')
     button('sheetNext', x + 128, y, 40, 30, '=&gt;', 22)
     end()
-def rows(x, y, w):
-    for i in range(6):
-        k = f'r{i}'
+def rows(x, y, w, key='r', n=6):
+    for i in range(n):
+        k = f'{key}{i}'
         rect(k + 'row', x, y + i * 66, w, 62, k + '_on')
         box(0, 0, w, 62, '[mediumGrey]')
         add(f'<sprite depth="4" pos="0,0" width="5" height="62" sprite="menu_empty" color="{{hm_{k}_rgb}}" type="sliced"/>')
@@ -264,7 +264,7 @@ for i, (k, name) in enumerate((('credits', 'Dukes'), ('customers', 'Customers'),
 button('cashBack', 28, 446, 38, 34, '=-', 24)
 text(70, 452, 60, 26, 'sum', 22, AMBER, 'center')
 button('cashNext', 134, 446, 38, 34, '=+', 24)
-button('rename', 184, 446, 112, 34, '=RENAME', 18)
+button('rename', 184, 446, 112, 34, '=RENAME', 18, 'own_on')
 button('payIn', 28, 490, 130, 44, '=PAY IN', 21)
 button('payOut', 166, 490, 130, 44, '=TAKE OUT', 21)
 box(324, 66, 330, 484)
@@ -275,9 +275,28 @@ for i in range(7):
     pic(338, y + 4, 30, 30, f'=g{i}_icon', f'g{i}_rgb')
     text(380, y + 6, 264 if i < 6 else 160, 28, f'g{i}', 20)
 button('station', 552, 476, 90, 34, '=REPORT', 18)
-text(666, 66, 250, 26, 'list', 22, AMBER)
+text(666, 66, 220, 26, 'list', 22, AMBER)
+button('staff', 898, 60, 130, 32, 'staff_btn', 20)
 rows(666, 96, 362)
 pager(860, 500)
+end()
+
+# Admins: the companies you work for on the left, the people who run this one on the right.
+rect('staffPage', 0, 0, W, H, 'staff_on')
+text(16, 66, 300, 26, '=WORKING FOR', 22, AMBER)
+text(320, 70, 172, 22, 'firms', 18, DIM, 'right')
+rows(12, 96, 484, 'f')
+button('staffBack', 12, 502, 160, 38, '=BACK', 20)
+text(512, 66, 300, 26, 'list', 22, AMBER)
+rows(508, 96, 520)
+pager(860, 60)
+rect('hireCard', 508, 496, 520, 54, 'own_on')
+box(0, 0, 520, 54)
+button('whoBack', 12, 10, 36, 34, '=-', 26)
+text(56, 14, 254, 28, 'who', 24, CREAM, 'center')
+button('whoNext', 318, 10, 36, 34, '=+', 26)
+button('hire', 370, 10, 138, 34, '=ADD ADMIN', 20)
+end()
 end()
 
 # First-time naming, for a company or a plant
@@ -343,6 +362,10 @@ def comfort(d, s):
     w = (255,) * 4
     d.line([(5*s, 32*s), (32*s, 8*s), (59*s, 32*s)], fill=w, width=int(5.5*s), joint='curve'); d.line([(13*s, 29*s), (13*s, 57*s), (51*s, 57*s), (51*s, 29*s)], fill=w, width=int(5*s), joint='curve')
     d.rounded_rectangle([28.5*s, 23*s, 35.5*s, 46*s], 3.5*s, fill=w); d.ellipse([25*s, 39*s, 39*s, 53*s], fill=w)
+def admin(d, s):
+    w = (255,) * 4
+    d.ellipse([21*s, 7*s, 43*s, 29*s], fill=w); d.pieslice([9*s, 33*s, 55*s, 81*s], 180, 360, fill=w)
+    d.polygon([(27*s, 33*s), (37*s, 33*s), (32*s, 47*s)], fill=(0, 0, 0, 0))
 def todo(d, s): d.rounded_rectangle([12*s, 12*s, 52*s, 52*s], 5*s, outline=(255,)*4, width=int(5*s))
 def done(d, s):
     todo(d, s); d.line([21*s, 32*s, 30*s, 41*s, 45*s, 22*s], fill=(255,)*4, width=int(7*s), joint='curve')
@@ -369,5 +392,5 @@ config.mkdir(parents=True, exist_ok=True)
 nl = '\n'
 (config / 'windows.xml').write_text('<!-- Written by art/screens.py. Edit that file, not this one. -->\n<configs>\n<append xpath="/windows">\n' + nl.join(out) + '\n</append>\n</configs>\n', encoding='utf-8')
 (config / 'xui.xml').write_text('<configs>\n<append xpath="/xui">\n<window_group name="hmConsole" close_compass_on_open="true" defaultselected="hmConsole">\n<window name="hmConsole"/>\n</window_group>\n</append>\n</configs>\n', encoding='utf-8')
-for name, f in dict(sun=sun, batt=batt, gen=gen, deal=deal, flame=flame, cool=cool, pump=pump, vent=vent, comfort=comfort, todo=todo, done=done).items(): icon(f).save(atlas / f'hm_{name}.png')
+for name, f in dict(sun=sun, batt=batt, gen=gen, deal=deal, flame=flame, cool=cool, pump=pump, vent=vent, admin=admin, comfort=comfort, todo=todo, done=done).items(): icon(f).save(atlas / f'hm_{name}.png')
 plate().save(atlas / 'hm_plate.png'); plate(1016, 494).save(atlas / 'hm_plate_wide.png'); hazard().save(atlas / 'hm_hazard.png')

@@ -60,15 +60,15 @@ class Face:
 
 def load():
     f = Face(CARD, INK); f.scale(430, -120, 120, 10, 5, ['0', '', '20', '', '40', '', '60', '', '80', '', '100'], 82, red=(.9, 1), inset=60)
-    f.text(512, 690, '% LOAD', 92, weight='Bold Condensed'); f.text(512, 368, 'HANDYMAN', 34); f.text(512, 402, 'GRID INSTRUMENTS', 23, weight='Regular')
+    f.text(512, 690, '% LOAD', 92, weight='Bold Condensed'); f.text(512, 368, 'HANDYMAN-NEXT', 34); f.text(512, 402, 'GRID INSTRUMENTS', 23, weight='Regular')
     f.symbols(456, 772); f.text(512, 838, 'PLANT OUTPUT', 32, weight='Regular'); f.screw(330, 800, 17); f.screw(694, 800, 17); return f.done(1)
 def quadrant(name, names, red, unit, seed):
     f = Face(CARD, INK, True); f.c = (850*K, 850*K); f.scale(690, -90, 0, 10, 5, names, 74, red=red, long=70, short=38, inset=58)
-    f.text(560, 610, unit, 120, weight='Bold Condensed'); f.text(560, 700, name, 42, weight='Regular'); f.symbols(130, 930); f.text(300, 90, 'HANDYMAN', 32)
+    f.text(560, 610, unit, 120, weight='Bold Condensed'); f.text(560, 700, name, 42, weight='Regular'); f.symbols(130, 930); f.text(300, 90, 'HANDYMAN-NEXT', 32)
     f.screw(74, 74, 17); f.screw(950, 950, 17); return f.done(seed)
 def dark(name, sub, majors, minor, names, seed, red=None, band=None):
     f = Face(BLACK, CHALK); f.scale(436, -125, 125, majors, minor, names, 88, red=red, band=band, long=70, short=38, inset=62)
-    f.text(512, 720, name, 84, weight='Bold Condensed'); f.text(512, 790, sub, 36, weight='Regular'); f.text(512, 372, 'HANDYMAN', 28, col=(150, 148, 140)); return f.done(seed, .5)
+    f.text(512, 720, name, 84, weight='Bold Condensed'); f.text(512, 790, sub, 36, weight='Regular'); f.text(512, 372, 'HANDYMAN-NEXT', 28, col=(150, 148, 140)); return f.done(seed, .5)
 def meter():
     f = Face((224, 220, 206), INK)
     f.text(512, 118, 'KILOWATT HOURS', 44, weight='Bold Condensed')
@@ -81,7 +81,7 @@ def meter():
     d = f.d; d.rounded_rectangle([180*K, 512*K, 844*K, 586*K], 10*K, fill=(20, 19, 18), outline=(90, 86, 78), width=5*K)
     d.polygon([(512*K, 494*K), (496*K, 466*K), (528*K, 466*K)], fill=RED)
     f.text(300, 460, 'TYPE HM-07', 34, weight='Bold Condensed'); f.text(724, 460, 'SINGLE STATOR', 28, weight='Regular')
-    f.text(512, 652, 'HANDYMAN GRID INSTRUMENTS', 42, weight='Bold Condensed')
+    f.text(512, 652, 'HANDYMAN-NEXT GRID INSTRUMENTS', 42, weight='Bold Condensed')
     f.text(512, 704, '240 V    60 Hz    CL 1.0    3 kW MAX', 33, weight='Regular')
     r = np.random.default_rng(7); x = 372
     while x < 650:
@@ -99,7 +99,7 @@ def strip():
     f.d.rectangle([0, 256*K, S, 512*K], fill=(214, 164, 32)); f.d.polygon([(120*K, 286*K), (30*K, 476*K), (210*K, 476*K)], outline=INK, fill=(214, 164, 32), width=12*K)
     f.d.polygon([(128*K, 330*K), (92*K, 402*K), (118*K, 402*K), (104*K, 456*K), (150*K, 384*K), (124*K, 384*K)], fill=INK)
     f.text(620, 340, 'DANGER', 118, INK, 'Bold Condensed'); f.text(620, 446, 'LIVE BUS INSIDE', 62, INK)
-    f.d.rectangle([0, 512*K, S, 768*K], fill=(196, 190, 170)); f.text(512, 566, 'HANDYMAN GRID INSTRUMENTS', 62, INK, 'Bold Condensed')
+    f.d.rectangle([0, 512*K, S, 768*K], fill=(196, 190, 170)); f.text(512, 566, 'HANDYMAN-NEXT GRID INSTRUMENTS', 62, INK, 'Bold Condensed')
     f.text(512, 640, 'RATED 3.0 kW   240 V   1500 RPM', 50, INK, 'Regular'); f.text(512, 710, 'SERVICE BEFORE THE HORDE, NOT DURING', 44, INK, 'Regular')
     # Breaker panel legends: lamps and type plate, then one number for each line.
     f.d.line([0, 768*K, S, 768*K], fill=(70, 70, 68), width=3*K)
@@ -124,7 +124,7 @@ def flame(path):
 def climate():
     """The thermostat's face, and beside it eight legend strips."""
     f = Face(CARD, INK); f.scale(430, -120, 120, 8, 5, [str(t) for t in range(30, 111, 10)], 84, band=(.4375, .5625), inset=62)
-    f.text(512, 690, '\u00b0F', 118, weight='Bold Condensed'); f.text(512, 366, 'HANDYMAN', 34); f.text(512, 402, 'CLIMATE CONTROL', 23, weight='Regular')
+    f.text(512, 690, '\u00b0F', 118, weight='Bold Condensed'); f.text(512, 366, 'HANDYMAN-NEXT', 34); f.text(512, 402, 'CLIMATE CONTROL', 23, weight='Regular')
     f.text(512, 800, 'TYPE TH-1', 34, weight='Regular'); f.text(512, 846, 'RED MARKER SHOWS TARGET', 24, weight='Regular'); f.screw(330, 800, 17); f.screw(694, 800, 17)
     g = Face(BLACK, CHALK, True)
     for i, t in enumerate(['POWER', 'RUN', 'FAULT']): g.text(171+i*341, 64, t, 92, weight='Bold Condensed')
@@ -135,7 +135,7 @@ def climate():
     def plate(i, name, what, lines, paper=(178, 176, 168)):
         x0, y0 = (i % 2)*512, 512+i//2*256; d = g.d; k = K
         d.rectangle([x0*k, y0*k, (x0+512)*k, (y0+256)*k], fill=paper); d.rounded_rectangle([(x0+9)*k, (y0+9)*k, (x0+503)*k, (y0+247)*k], 12*k, outline=INK, width=3*k)
-        g.text(x0+30, y0+56, name, 74, INK, 'Bold Condensed', 'lm'); g.text(x0+482, y0+42, 'HANDYMAN', 34, INK, 'Bold Condensed', 'rm'); g.text(x0+482, y0+74, what, 24, INK, 'Regular', 'rm')
+        g.text(x0+30, y0+56, name, 74, INK, 'Bold Condensed', 'lm'); g.text(x0+482, y0+42, 'HANDYMAN-NEXT', 34, INK, 'Bold Condensed', 'rm'); g.text(x0+482, y0+74, what, 24, INK, 'Regular', 'rm')
         d.line([(x0+24)*k, (y0+98)*k, (x0+488)*k, (y0+98)*k], fill=INK, width=3*k)
         for j, (a, b) in enumerate(lines): g.text(x0+30, y0+126+j*33, a, 25, INK, 'Regular', 'lm'); g.text(x0+482, y0+126+j*33, b, 27, INK, anchor='rm')
     plate(0, 'HC-5', 'AIR CONDITIONER', [('COOLING', '60 UNITS'), ('MAX DRAW', '800 W'), ('VOLTS / PHASE', '240 / 1'), ('SERIAL', 'NAV 0 512 338')])
@@ -146,8 +146,27 @@ def climate():
     for j, t in enumerate(['STARTS WITHOUT NOTICE', 'KEEP HANDS CLEAR', 'CUT POWER BEFORE SERVICE']): g.text(x0+160, y0+110+j*42, t, 33, INK, anchor='lm')
     out = Image.new('RGB', (2048, 1024)); out.paste(f.done(11), (0, 0)); out.paste(g.done(12, .7), (1024, 0)); return out
 
+def screen(path):
+    """Parts for the thermostat's screen, which src/ThermostatFace.cs puts together. Red numbers the ring's ticks, green is coverage.
+
+    Left half: 81 ticks, one for each degree from 30 to 110. Right half: big digits, small digits, then words, on fixed rows.
+    """
+    q = 4; n = 512; ring = Image.new('L', (n*q, n*q)); ids = np.zeros((n, n), np.uint8); d = ImageDraw.Draw(ring); c = n*q/2
+    yy, xx = np.mgrid[0:n, 0:n]; a = np.degrees(np.arctan2(xx+.5-n/2, n/2-yy-.5)); ids[:] = np.clip(np.round((a+135)/270*80), 0, 80)+1
+    for i in range(81):
+        t = np.radians(-135+i*270/80); u = np.array([np.sin(t), -np.cos(t)]); m = np.array([-u[1], u[0]])*1.75*q
+        d.polygon([tuple(c+u*r*q+s*m) for r, s in ((198, 1), (236, 1), (236, -1), (198, -1))], fill=255)
+    cover = np.zeros((n, 2*n), np.uint8); cover[:, :n] = np.asarray(ring.resize((n, n), Image.LANCZOS))
+    def put(text, x, y, w, h, px, weight):
+        im = Image.new('L', (w*q, h*q)); f = ImageFont.truetype('C:/Windows/Fonts/bahnschrift.ttf', px*q); f.set_variation_by_name(weight)
+        ImageDraw.Draw(im).text((w*q/2, h*q/2), text, font=f, fill=255, anchor='mm'); cover[y:y+h, n+x:n+x+w] = np.asarray(im.resize((w, h), Image.LANCZOS))
+    for i in range(10): put(str(i), i % 5*100, i//5*150, 100, 150, 194, 'Light'); put(str(i), i*36, 300, 36, 60, 56, 'SemiBold')
+    for i, t in enumerate(('HEATING', 'COOLING', 'IDLE', 'OFF')): put(t, i % 2*250, 366+i//2*60, 250, 56, 40, 'SemiBold')
+    red = np.zeros_like(cover); red[:, :n] = ids; Image.fromarray(np.dstack([red, cover, np.zeros_like(cover)])).save(path)
+
 if __name__ == '__main__':
     models, sprites = sys.argv[1:3]; os.makedirs(sprites, exist_ok=True)
+    screen(os.path.join(models, 'thermostat.png'))
     tenths = ['0', '', '20', '', '40', '', '60', '', '80', '', '100']; fuel = ['E', '', '\u00bd', '', 'F']
     faces = [load(), quadrant('BATTERY CHARGE', tenths, (0, .2), '%', 2), quadrant('RESERVE', fuel, (0, .15), 'FUEL', 3), meter(),
              dark('kW', 'OUTPUT', 6, 5, ['0', '.5', '1', '1.5', '2', '2.5', '3'], 4, red=(.92, 1)), dark('RPM', 'x100', 6, 5, ['0', '5', '10', '15', '20', '25', '30'], 5, red=(.8, 1), band=(.46, .56)),

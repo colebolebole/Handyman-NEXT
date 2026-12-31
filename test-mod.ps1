@@ -1,8 +1,8 @@
-param([switch]$Restart,[ValidateSet("Lab","Survey","Dynamic","Reset","Shared","Pool","Models","Screens","Plant","Breakers","Icons","Climate","Manager","Transfer")][string]$Suite="Lab",[ValidatePattern("^[a-zA-Z0-9_-]+$")][string]$Trial="alpha01",[ValidateRange(20000,60000)][int]$Port=27955,[switch]$NoBuild,[switch]$Graphics,[string]$Owner='Local_PlantOwner')
+param([switch]$Restart,[ValidateSet("Lab","Survey","Dynamic","Reset","Shared","Pool","Models","Screens","Plant","Breakers","Icons","Climate","Manager","Transfer","Ducts")][string]$Suite="Lab",[ValidatePattern("^[a-zA-Z0-9_-]+$")][string]$Trial="alpha01",[ValidateRange(20000,60000)][int]$Port=27955,[switch]$NoBuild,[switch]$Graphics,[string]$Owner='Local_PlantOwner',[string]$Game=(& "$PSScriptRoot\lab-game.ps1"))
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 $dir=Join-Path $PSScriptRoot "run\$Trial"
-$p='D:\SteamLibrary\steamapps\common\7 Days To Die'
+$p=$Game
 if(!$Restart){
     if(Test-Path "$dir\server.xml"){throw 'Use -Restart to preserve the existing fixture'}
     . .\build-mod.ps1 -Game $p -SkipCompile:$NoBuild
@@ -28,7 +28,7 @@ if(!$Restart){
 $env:SteamAppId='251570'
 $env:SteamGameId='251570'
 $log="$dir\$(Get-Date -Format yyyyMMdd-HHmmss).log"
-$proc=Start-Process "$p\7DaysToDie.exe" -WorkingDirectory $p -WindowStyle Hidden -ArgumentList "-logfile `"$log`" -quit -batchmode $(if(!$Graphics){'-nographics'}) -configfile=`"$dir\server.xml`" -UserDataFolder=`"$dir\data`" -dedicated" -PassThru
+$proc=Start-Process "$p\7DaysToDie.exe" -WorkingDirectory $p -WindowStyle Hidden -ArgumentList "-logfile `"$log`" -quit -batchmode $(if(!$Graphics){'-nographics'}) -configfile=`"$dir\server.xml`" -UserDataFolder=`"$dir\data`" -dedicated -platform=Local -crossplatform=None -serverplatforms=Local" -PassThru
 if(!$proc.WaitForExit(360000)){ $proc.Kill(); throw 'Lab timeout' }
 Select-String '\[lab\] (?!inventory)|\[Handyman\]' $log | ForEach-Object Line
 if($proc.ExitCode -or !(Select-String '^\[lab\] PASS' $log)){throw "Failed lab run. Inspect $log"}

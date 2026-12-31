@@ -13,11 +13,11 @@ Use the project root as the working directory. The mod targets the PC game on Wi
 
 The standalone suite uses a scratch directory under run. It tests virtual balances, lifecycle, service agreements, authorization, statement privacy, meter file recovery, plant registration, spatial boundaries and dispatch planning. The comparison tests use an exhaustive solver on small random dispatch problems. The production planner searches subsets of at most nine new circuits. It maximizes the count served in each priority class, and breaks ties by minimizing changes and squared remaining capacity.
 
-`build-app.ps1` builds the Handyman Manager from `app`. `Core.cs` does all file work, `App.cs` and `Window.xaml` are the window. `-Test` runs the file work against made-up game folders and presses the window's buttons off screen. It leaves photos of the window in `run/mgr`. The `Manager` server suite starts the game on a copy the app installed and configured.
+`build-app.ps1` builds the Handyman-NEXT Manager from `app`. `Core.cs` does all file work, `App.cs` and `Window.xaml` are the window. `-Test` runs the file work against made-up game folders and presses the window's buttons off screen. It leaves photos of the window in `run/mgr`. The `Manager` server suite starts the game on a copy the app installed and configured.
 
 ## Isolated server tests
 
-Run one at a time. Use fresh trial names. Each trial writes a private, unlisted, EAC-disabled server configuration under run with a random password. The installed executable still connects to its normal game services and writes diagnostic logs under AppData. No client should connect to automated tests. Each process exits on completion. The timeout stops only the disposable test process.
+Build once with `build-mod.ps1`. Suites can then run side by side with `-NoBuild` and a different `-Port` each, about 2.5 GB of memory apiece. Use fresh trial names. The labs run without Steam or Epic, and from a linked copy of the game in run/game when other mods are installed, so an installed Handyman is never tested by mistake. Each trial writes a private, unlisted, EAC-disabled server configuration under run with a random password. The installed executable still connects to its normal game services and writes diagnostic logs under AppData. No client should connect to automated tests. Each process exits on completion. The timeout stops only the disposable test process.
 
 ```powershell
 .\test-mod.ps1 -Trial integration01
@@ -35,6 +35,7 @@ Run one at a time. Use fresh trial names. Each trial writes a private, unlisted,
 .\test-mod.ps1 -Trial breakers01 -Suite Breakers -Restart
 .\test-mod.ps1 -Trial climate01 -Suite Climate
 .\test-mod.ps1 -Trial climate01 -Suite Climate -Restart
+.\test-mod.ps1 -Trial ducts01 -Suite Ducts -Graphics
 .\test-mod.ps1 -Trial models01 -Suite Models -Graphics
 .\test-mod.ps1 -Trial screens01 -Suite Screens -Graphics
 .\test-mod.ps1 -Trial show01 -Suite Plant
@@ -42,7 +43,7 @@ Run one at a time. Use fresh trial names. Each trial writes a private, unlisted,
 .\verify-mod.ps1 -Integration integration01 -Dynamic dynamic01 -Survey sites01 -Reset reset01 -Shared shared01 -Pool pool01 -Models models01 -Screens screens01 -Show show01 -Breakers breakers01 -Climate climate01
 ```
 
-Screens presses every button and renders every page. Icons photographs every item for its inventory icon. Plant builds the show power station that `play.ps1` opens.
+Screens presses every button and renders every page. Ducts looks for holes in every joint. Icons photographs every item for its inventory icon. Plant builds the show power station that `play.ps1` opens.
 
 ## Walk through the show plant
 

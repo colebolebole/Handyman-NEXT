@@ -44,7 +44,7 @@ static class ManagerCases {
         // Install the real thing.
         var got=g.Install(real);
         var ours=g.Handyman();
-        Is(got.Count==1 && ours.On && ours.Folder==Path.Combine(root,"Mods","Handyman") && ours.Title=="Handyman Mod","installs Handyman");
+        Is(got.Count==1 && ours.On && ours.Folder==Path.Combine(root,"Mods","Handyman") && ours.Title=="Handyman-NEXT","installs Handyman");
         Func<string,int> count=d=>Directory.GetFiles(d,"*",SearchOption.AllDirectories).Length;
         Is(count(ours.Folder)==count(real) && !Directory.Exists(Path.Combine(root,Game.Away)),"every file arrives and nothing is left over");
         // Settings.

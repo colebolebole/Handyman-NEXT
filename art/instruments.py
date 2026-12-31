@@ -44,6 +44,14 @@ def card(w, h, region, disc=False):
     u = q/np.array([w, h])+.5; l, t, a, b = region
     return V, N, F, np.c_[(l+u[:, 0]*a)/4, 1-(t+(1-u[:, 1])*b)/2]
 
+def cushion(w, h, r, layers):
+    """Rounded rectangle built up in layers of (inset, height), with a flat top."""
+    t = np.arange(48)*2*np.pi/48+np.pi/48; c = np.stack([np.cos(t), np.sin(t)], 1); rows = []
+    for inset, z in layers: q = max(2., r-inset*.4); rows.append(np.c_[np.sign(c)*(np.array([w, h])/2-inset-q)+c*q, np.full(48, float(z))])
+    P = np.stack(rows); V, N, F = grid(P, True)
+    if (V*N)[:, :2].sum() < 0: N = -N; F = F[:, ::-1]
+    top = P[-1]; return join((V, N, F), (top, np.tile([0., 0, 1], (48, 1)), np.array([(0, i, i+1) for i in range(1, 47)])))
+
 def grid(P, close=False):
     """Smooth surface through an (n, m, 3) lattice, two sided if closed around the second axis."""
     n, m, _ = P.shape; idx = lambda i, j: i*m+(j % m); F = []
@@ -185,15 +193,13 @@ def build(name):
                 k.add('Move_Flame%d' % i, 'Flame', (np.c_[V[:, 0]*np.cos(a), V[:, 1], V[:, 0]*np.sin(a)], N, F, UV), -198+i*33, -379, 632, True)
         k.add('Glass', 'Glass', card(460, 172, (0, 0, 1, 1)), 0, -396, 690)
     if name == 'TH1':
-        y = -90; z = 34; r = 108
-        k.bake('Ring', 'Steel', lathe([(124, -4), (124, 12), (119, 19), (111, 19), (108, 15), (108, 0)], 144), 0, y, z)
-        k.add('Dial', 'DialT', card2(2*r, 2*r, (.03, .03, .94, .94), True), 0, y-4, z)
-        # The target pointer is a short red marker near the rim. The room needle passes over it.
-        k.add('Move_Set', 'NeedleRed', prism([(-7, 62), (7, 62), (2, 88), (-2, 88)], 0, 1.4), 0, y-6, z, True)
-        k.add('Move_Temp', 'Needle', needle(84, 24, 5.4), 0, y-9, z, True)
-        k.add('Glass', 'Glass', lathe([(r, 14), (r*.75, 17), (r*.4, 19), (0, 20)], 56), 0, y, z)
-        for i, c in enumerate(['Amber', 'Blue']): k.lamp(i, c, -62+i*124, -88, -132, 11)
-        legend(1, 88, 11, 0, -87.5, -132)
+        # A cream wall plate with a thick steel ring. The screen inside it is drawn by src/ThermostatFace.cs.
+        k.bake('Plate', 'Ivory', cushion(300, 300, 16, [(0, 0), (0, 16), (5, 27), (13, 33), (26, 36)]), 0, -24, 0)
+        k.bake('Ring', 'Steel', lathe([(139, -2), (139, 20), (135, 28), (128, 31), (122, 29), (118, 22), (118, 4)], 144), 0, -58, 0)
+        k.bake('Tub', 'Iron', lathe([(119, 5), (0, 5)], 72), 0, -58, 0)
+        V, N, F, UV = card(236, 236, (0, 0, 1, 1), True); UV = np.c_[V[:, 0]/236+.5, V[:, 1]/236+.5]
+        k.add('Screen', 'Screen', (V, N, F, UV), 0, -70, 0)
+        k.add('Glass', 'Glass', lathe([(118, 14), (80, 16), (40, 17), (0, 17)], 72), 0, -58, 0)
     return k.baked, k.plain
 
 # Parts that move as one, with the pivot in Sculta millimetres.

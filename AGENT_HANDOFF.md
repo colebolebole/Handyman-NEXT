@@ -1,10 +1,10 @@
-# Handyman Mod agent handoff
+# Handyman-NEXT agent handoff
 
 ## Current state
 
 The owner asked for work to resume on 23 December 2026. The interrupted alpha6 trial was replaced by the fresh pair base20261223a, which passed on unchanged code. The two-customer persistence experiment then passed over three boots as shared1. The later build adds pooled plants and original models. Its evidence uses the final_ trials, where the untouched suites ran on the build just before the last model surface change. No player session is scheduled.
 
-Updated 23 December 2026. This is a public alpha for PC. Check `git status --short` and `git log -3 --oneline` before editing. The authoritative source is the working tree and the [main branch](https://github.com/bladestech/HandymanMod). Keep local edits that have not been pushed. The last tested game was 7 Days to Die V3.5.0 b16, Steam build 27246757. Check the installed version again after any game update.
+Updated 23 December 2026. This is a public alpha for PC. Check `git status --short` and `git log -3 --oneline` before editing. The authoritative source is the working tree and the [main branch](https://github.com/colebolebole/Handyman-NEXT). Keep local edits that have not been pushed. The last tested game was 7 Days to Die V3.5.0 b16, Steam build 27246757. Check the installed version again after any game update.
 
 ## What the owner wants
 
@@ -15,7 +15,7 @@ Use **Sculta** for original models. Do not use Blender. Aim for realistic, worn 
 ## Start here
 
 1. Read [player commands and build instructions](README.md), [roadmap](ROADMAP.md) and [test guide](DEVELOPMENT.md).
-2. From the project root in PowerShell 7 run `.\unit-tests.ps1`, then `.\package.ps1`. Packaging builds with the Windows .NET Framework compiler, references the installed game and bundled Harmony, reruns the tests and verifies the archive. Keep syntax compatible with that compiler. The zip also holds the Handyman Manager app from `app`, built by `build-app.ps1`. Only its Handyman folder belongs in Mods.
+2. From the project root in PowerShell 7 run `.\unit-tests.ps1`, then `.\package.ps1`. Packaging builds with the Windows .NET Framework compiler, references the installed game and bundled Harmony, reruns the tests and verifies the archive. Keep syntax compatible with that compiler. The zip also holds the Handyman-NEXT Manager app from `app`, built by `build-app.ps1`. Only its Handyman folder belongs in Mods.
 3. This machine uses `D:\SteamLibrary\steamapps\common\7 Days To Die`. Override `-Game` for packaging if needed. The lab scripts have their own game path. Use the same game build on the server and client.
 4. For model work run `.\art\build.ps1` with native Sculta 0.4.7. Supply `-Sculta` on a fresh checkout. Inspect the regenerated PNG and GLB before committing. The GLB is separate from the playable package. Unity import, collider, wiring offsets, distance rendering, AssetBundle and client compatibility still need work.
 
@@ -26,6 +26,7 @@ Use **Sculta** for original models. Do not use Blender. Aim for realistic, worn 
 - `src/Commands.cs` handles /hm and !hm. `UtilityBook`, `ServiceAgreement` and `Statement` track owner and customer identities, offers (a null customer means anyone may accept) and exact payments in millionths of a Duke. `src/Prepaid.cs` holds paid-in balances, shut-off, automatic company names and the chains of machines wired through each other. `src/MeterGate.cs` stops power at a closed or unpaid meter unless `HmShutOff` is false. Version 1 books are migrated: test credits become zero and the old file is kept beside the new one. The whole downstream branch is the customer's responsibility in this pilot.
 - Save files are under the world's Handyman folder. `meters.bin` tracks lifetime totals by position. `companies.xml` holds registrations, projects, balances and agreements. The two files are saved separately. Back up the entire world together. Dirty state flushes every 30 seconds and on shutdown. Accounting can suspend after a save error. Preserve the files and inspect the error before restarting.
 - `src/WireTool.cs` runs on every client. It lets the stock wire tool join plant machines, which vanilla refuses, by sending a `wire` request to the server. These wires live in `PlantUnit.Wire`, never in the vanilla power tree, because a vanilla node allows one parent. `DuctView` draws them. Client patches must be listed in `HandymanMod.InitMod`: `PatchAll` only runs on the server.
+- `src/Staff.cs` decides who may run a company. A company is known by its owner's player id, so everything that belongs to it stores that id. Ask `UtilityBook.Runs(owner, actor)` instead of comparing ids, and use `PlantOperations.FirmOf` for a machine, because an admin may have placed it. Money, the name and the staff are checked against the owner alone.
 - `src/SkillPages.cs` turns on the game's hidden pager on the crafting skill page, only for lists longer than its five rows. The electrician list has nine with our tiers.
 - `src/Hazards.cs` watches storms, explosions and destroyed blocks. `hmstorm` in the console drops one line for testing. `HmHazards` false turns it all off.
 - `PlantOperations`, `Reports`, `StationWork` and `Restoration` provide owner reports, tracing and commissioning. A quest generator provides evidence of a restart. A separate fueled bank supplies the actual circuit. Keep equipment outside all chunks touched by the quest. [Reset trials](research/restoration.md) explain why one block beyond the building can still be unsafe.

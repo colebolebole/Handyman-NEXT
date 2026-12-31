@@ -10,9 +10,9 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using Microsoft.Win32;
 
-[assembly:AssemblyTitle("Handyman Manager")]
-[assembly:AssemblyProduct("Handyman Manager")]
-[assembly:AssemblyVersion("0.3.1.0")]
+[assembly:AssemblyTitle("Handyman-NEXT Manager")]
+[assembly:AssemblyProduct("Handyman-NEXT Manager")]
+[assembly:AssemblyVersion("0.1.0.0")]
 
 namespace HandymanManager {
     // The window. Everything that touches game files is in Core.cs.
@@ -45,7 +45,7 @@ namespace HandymanManager {
             Window.Closing+=(o,e)=>{
                 if(busy){e.Cancel=true;return;}
                 if(!dirty)return;
-                var a=MessageBox.Show(Window,"Save your changed settings first?","Handyman Manager",MessageBoxButton.YesNoCancel,MessageBoxImage.Question);
+                var a=MessageBox.Show(Window,"Save your changed settings first?","Handyman-NEXT Manager",MessageBoxButton.YesNoCancel,MessageBoxImage.Question);
                 if(a==MessageBoxResult.Cancel || a==MessageBoxResult.Yes && !Try(()=>Store()))e.Cancel=true;
             };
             string last=null;
@@ -65,7 +65,7 @@ namespace HandymanManager {
             // Settings belong to the game they were changed for.
             if(dirty)Try(()=>Store());
             dirty=false;game=new Game(path,userData);
-            Try(()=>{Fill();Say(ours==null?"Ready to install Handyman.":"");});
+            Try(()=>{Fill();Say(ours==null?"Ready to install Handyman-NEXT.":"");});
             try{if(memory!=null){Directory.CreateDirectory(Path.GetDirectoryName(memory));File.WriteAllText(memory,path);}}catch(IOException){}catch(UnauthorizedAccessException){}
         }
         void Browse(){

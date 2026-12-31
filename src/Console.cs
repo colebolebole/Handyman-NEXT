@@ -151,6 +151,9 @@ namespace Handyman {
                 case "pay500":act="pay:500";break;
                 case "station":act="station";break;
                 case "rename":naming="company";if(input!=null)input.Text=Get("me");break;
+                case "staff":page="staff";sheet=0;act="";break;
+                case "staffBack":page="company";sheet=0;act="";break;
+                case "hire":if(people>0)act="hire:"+Get("p"+pick+"_id");break;
                 case "offer":if(people>0)act="offer:"+Get("p"+pick+"_id")+","+rate;break;
                 case "accept":act=Get("accept_do")+","+Caps[cap];break;
                 case "setup":if(naming!=null){act=naming=="company"?"rename:"+(input==null?"":input.Text):"name:"+naming+","+(input==null?"":input.Text);naming=null;break;}
@@ -200,6 +203,7 @@ namespace Handyman {
                 case "plant_on":return page=="plant" && Get("setup")==""?"true":"false";
                 case "meter_on":return page=="meter" && Get("setup")==""?"true":"false";
                 case "company_on":return page=="company" && naming==null && Get("setup")==""?"true":"false";
+                case "staff_on":return page=="staff"?"true":"false";
                 case "climate_on":return page=="climate"?"true":"false";
                 case "transfer_on":return page=="transfer"?"true":"false";
                 case "lines_on":return page=="lines" && naming==null?"true":"false";
@@ -208,13 +212,14 @@ namespace Handyman {
                 case "setup":if(naming!=null)return naming=="company"?"Letters, numbers, - and _ only. 2 to 24 characters.":"Call it what it feeds, such as Kitchen or Workshop lights.";break;
                 case "setup_head":if(naming!=null)return naming=="company"?"NAME YOUR COMPANY":"NAME THIS LINE";break;
                 case "setup_btn":if(naming!=null)return "SAVE NAME";break;
-                case "device_on":return page!="company" || device!="company"?"true":"false";
+                case "device_on":return device!="company"?"true":"false";
                 case "device":return device=="meter"?"METER":device=="lines"?"PANEL":device=="climate"?"CLIMATE":device=="transfer"?"SWITCH":"PLANT";
                 case "mine_on":return Get("mine")!=""?"true":"false";
-                case "r0_can":case "r1_can":case "r2_can":case "r3_can":case "r4_can":case "r5_can":return Get(key.Substring(0,2)+"_btn")!=""?"true":"false"; // No empty button frames.
+                case "r0_can":case "r1_can":case "r2_can":case "r3_can":case "r4_can":case "r5_can":
+                case "f0_can":case "f1_can":case "f2_can":case "f3_can":case "f4_can":case "f5_can":return Get(key.Substring(0,2)+"_btn")!=""?"true":"false"; // No empty button frames.
                 case "foot":return toastText!=""?toastText:Get("next");
                 case "foot_rgb":return toastText!=""?toastColour:"235,226,200";
-                case "who":string n=Get("p"+pick);return n==""?"Anyone":n;
+                case "who":string n=Get("p"+pick);return n!=""?n:page=="staff"?"Nobody to add":"Anyone";
                 case "sum":return Sums[sum]==0?"All":Sums[sum].ToString();
                 case "rate":return rate.ToString();
                 case "rate_note":return "About "+Panel.Hourly(rate)+" Dukes an hour at 500 W";

@@ -1,4 +1,4 @@
-param([string]$Game='D:\SteamLibrary\steamapps\common\7 Days To Die',[switch]$SkipCompile)
+param([string]$Game=(& "$PSScriptRoot\find-game.ps1"),[switch]$SkipCompile)
 $ErrorActionPreference='Stop'
 $managed=Join-Path $Game '7DaysToDie_Data\Managed'
 $compiler="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"

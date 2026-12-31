@@ -64,9 +64,9 @@ static class ManagerWindow {
         Is(!Directory.Exists(Path.Combine(root,"Mods","Sample")) && row("Sample Backpack").IsChecked==false,"switches a mod off");
         Is(Rules.From(rules).Shelter==10,"and saves waiting settings first");
         using(File.Open(Path.Combine(root,"Mods","Handyman","Handyman.dll"),FileMode.Open,FileAccess.Read,FileShare.Read)){
-            var h=row("Handyman Mod");h.IsChecked=false;h.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            var h=row("Handyman-NEXT");h.IsChecked=false;h.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
         }
-        Is(row("Handyman Mod").IsChecked==true && File.Exists(rules) && p.Get<TextBlock>("Status").Text!="Handyman Mod is off.","a failed switch says so and shows the truth: "+p.Get<TextBlock>("Status").Text);
+        Is(row("Handyman-NEXT").IsChecked==true && File.Exists(rules) && p.Get<TextBlock>("Status").Text!="Handyman-NEXT is off.","a failed switch says so and shows the truth: "+p.Get<TextBlock>("Status").Text);
         Photo(p,Path.Combine(a[1],"window-trouble.png"));
         Is(File.ReadAllText(memory)==root,"remembers the game");
         p.Window.Width=900;p.Window.Height=600;Photo(p,Path.Combine(a[1],"window-small.png"));

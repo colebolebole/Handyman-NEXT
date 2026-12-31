@@ -1,4 +1,4 @@
-# Handyman Mod roadmap
+# Handyman-NEXT roadmap
 
 Target PC V3.5.0 b16. Electricity comes first. The client asset pack for original models is part of the planned release. Functional tests currently reuse built-in models.
 
@@ -19,7 +19,7 @@ Target PC V3.5.0 b16. Electricity comes first. The client asset pack for origina
 - [x] Verify two saved physical customer branches across two cold restarts, including a branch cut before a restart and reconnected after it.
 - [x] Tell both parties when billing ends and warn bank owners about low fuel, with delivery held for offline players.
 
-- [x] Pool Handyman solar, battery and generator equipment behind a plant switchboard, with honest battery losses.
+- [x] Pool Handyman-NEXT solar, battery and generator equipment behind a plant switchboard, with honest battery losses.
 - [x] Load eight original models at runtime without Unity, including three working lights, and render them in the game engine.
 
 ## Development priorities
@@ -33,7 +33,7 @@ Target PC V3.5.0 b16. Electricity comes first. The client asset pack for origina
 7. Breakers are built for switchboard lines and the HP-9 wall panel. The owner chose manual reset. Check hand wiring and ally access to a wall panel with a second player.
    The HP-2 transfer switch is built: own power first, grid as backup. Next in that line is selling spare solar back to the grid, which needs its own price and a meter that counts both ways.
 8. Central HVAC works on a test server: air conditioner, heat pump, gasoline furnace, vents and a thermostat, with sealed rooms, leaks, weather-based power use and drift. Each machine has its own start, loop and stop sounds, all original. The owner chose take B for the diesel and furnace. The owner asked to rework the temperature system so this equipment is worth using. A roof now takes 10 degrees off the weather instead of 30, and a powered, comfortable room gives a small lasting bonus. Both are server settings. Machines are now linked by hand with the Duct Tool, ducts are visible and lose air, and buildings and basements hold steadier temperatures. Four seasons set every biome's weather, with patchy snow in the forest in winter. The Duct Tool links in any order. Blasts and smashed ceilings break ducts, and storms bring down long pole lines, unless the server turns that off. Still open: nothing here has been tried with a second player.
-9. The Handyman Manager app is built: install, update, switch mods on and off, and change roof protection, the comfort bonus, seasons, season length, shut-off and storm damage. Next: more settings as they become worth changing, and a signed download before a public release.
+9. The Handyman-NEXT Manager app is built: install, update, switch mods on and off, and change roof protection, the comfort bonus, seasons, season length, shut-off and storm damage. Next: more settings as they become worth changing, and a signed download before a public release.
 
 ## Much later
 
